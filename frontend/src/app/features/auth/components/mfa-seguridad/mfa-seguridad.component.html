@@ -1,0 +1,276 @@
+<section [class]="embebido() ? '' : 'rounded-lg border border-gray-200 bg-white'">
+
+  @if (!embebido()) {
+    <div class="flex items-center gap-3 border-b border-gray-200 px-5 py-4">
+      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#58595B]">
+        <span class="material-icons text-[20px] text-white">phonelink_lock</span>
+      </div>
+      <div>
+        <h2 class="text-sm font-bold text-gray-900">Verificación en dos pasos</h2>
+        <p class="text-xs text-gray-500">Un código de tu teléfono además de la contraseña.</p>
+      </div>
+    </div>
+  } @else {
+    <div>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-[#58595B]">Verificación en dos pasos</h3>
+      <p class="mt-0.5 text-xs text-gray-500">Un código de tu teléfono además de la contraseña.</p>
+    </div>
+  }
+
+  <div [class]="embebido() ? 'mt-4' : 'px-5 py-5'">
+
+    @if (cargandoEstado() && !estado()) {
+      <p class="text-sm text-neutral-500">Consultando estado...</p>
+    } @else if (errorEstado()) {
+      <div class="flex flex-wrap items-center justify-between gap-3 border border-[#D9182A]/30 bg-[#D9182A]/5 px-3 py-2.5">
+        <p class="text-sm font-medium text-[#D9182A]">{{ errorEstado() }}</p>
+        <button type="button" (click)="cargarEstado()"
+                class="inline-flex h-9 items-center border border-[#58595B] bg-white px-4 text-sm font-bold text-[#58595B] hover:bg-[#58595B] hover:text-white">
+          Reintentar
+        </button>
+      </div>
+    } @else if (estado(); as e) {
+
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="min-w-0 max-w-xl">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full" [class]="e.habilitado ? 'bg-green-600' : 'bg-neutral-400'"></span>
+            <p class="text-sm font-bold text-neutral-900">{{ e.habilitado ? 'Activada' : 'Desactivada' }}</p>
+          </div>
+
+          <p class="mt-2 text-sm leading-6 text-neutral-600">
+            Además de su contraseña, se pedirá un código de 6 dígitos generado por una aplicación
+            autenticadora (Google Authenticator, Microsoft Authenticator u otra) cada vez que inicie sesión.
+          </p>
+
+          @if (e.habilitado) {
+            <p class="mt-2 text-xs text-neutral-500">
+              Activada el {{ e.fechaHabilitacion | date: 'dd/MM/yyyy HH:mm' }}
+              · {{ e.codigosRecuperacionDisponibles }}
+              {{ e.codigosRecuperacionDisponibles === 1 ? 'código de recuperación disponible' : 'códigos de recuperación disponibles' }}
+            </p>
+          }
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          @if (!e.habilitado) {
+            <button type="button" (click)="abrirActivar()" [disabled]="procesando()"
+                    class="inline-flex h-10 items-center gap-2 rounded-md bg-[#D9182A] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#B81424] disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500">
+              <span class="material-icons text-[20px]">shield</span>
+              {{ procesando() ? 'Preparando...' : 'Activar verificación' }}
+            </button>
+          } @else {
+            <button type="button" (click)="abrirConfirmacion('regenerar')"
+                    class="inline-flex h-10 items-center gap-2 rounded-md border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 transition-colors hover:border-[#58595B] hover:bg-gray-50">
+              <span class="material-icons text-[20px]">key</span>
+              Regenerar códigos
+            </button>
+            <button type="button" (click)="abrirConfirmacion('desactivar')"
+                    class="inline-flex h-10 items-center gap-2 rounded-md border border-[#D9182A] bg-white px-4 text-sm font-semibold text-[#D9182A] transition-colors hover:bg-[#D9182A] hover:text-white">
+              <span class="material-icons text-[20px]">shield</span>
+              Desactivar
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+@if (modal(); as m) {
+  <div class="fixed inset-0 z-[100] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="titulo-mfa"
+       (click)="$event.stopPropagation()">
+    <div class="fixed inset-0 bg-neutral-900/70" (click)="cerrar()"></div>
+
+    <div class="relative flex min-h-full items-center justify-center p-4">
+      <div class="w-full max-w-md overflow-hidden rounded border border-neutral-300 bg-white">
+
+        <div class="flex items-center gap-3 bg-[#58595B] px-6 py-4">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-[#D9182A]">
+            <span class="material-icons text-[20px] text-white">
+              {{ paso() === 'codigos' ? 'key' : 'phonelink_lock' }}
+            </span>
+          </div>
+          <h2 id="titulo-mfa" class="flex-1 text-base font-bold text-white">{{ titulo() }}</h2>
+          @if (puedeCerrar()) {
+            <button type="button" (click)="cerrar()" aria-label="Cerrar" class="text-white/70 hover:text-white">
+              <span class="material-icons text-[22px]">close</span>
+            </button>
+          }
+        </div>
+
+        <div class="flex h-1">
+          <div class="w-1/2 bg-[#58595B]"></div>
+          <div class="w-1/2 bg-[#D9182A]"></div>
+        </div>
+
+        <div class="space-y-4 p-6">
+
+          @if (error(); as mensaje) {
+            <div class="flex items-start gap-2 rounded border border-[#D9182A]/30 bg-[#D9182A]/5 px-3 py-2.5" role="alert">
+              <span class="material-icons mt-px text-[18px] text-[#D9182A]">error_outline</span>
+              <p class="text-sm font-medium text-[#D9182A]">{{ mensaje }}</p>
+            </div>
+          }
+
+          <!-- ACTIVAR · paso 1: QR -->
+          @if (m === 'activar' && paso() === 'qr' && configuracion(); as c) {
+            <p class="text-sm leading-6 text-neutral-700">
+              <strong>1.</strong> Abra su aplicación autenticadora y escanee este código QR.
+            </p>
+
+            <div class="flex justify-center border border-neutral-200 bg-white p-3">
+              <img [src]="c.qrDataUri" alt="Código QR para la aplicación autenticadora" class="h-48 w-48" />
+            </div>
+
+            <div>
+              <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                ¿No puede escanear? Ingrese esta clave manualmente
+              </p>
+              <div class="flex items-center gap-2">
+                <code class="min-w-0 flex-1 break-all border border-neutral-300 bg-neutral-50 px-3 py-2 font-mono text-sm tracking-wider text-neutral-900">
+                  {{ c.secretoManual }}
+                </code>
+                <button type="button" (click)="copiar(c.secretoManual, 'Clave copiada')" title="Copiar clave"
+                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[#58595B] bg-white text-[#58595B] hover:bg-[#58595B] hover:text-white">
+                  <span class="material-icons text-[18px]">content_copy</span>
+                </button>
+              </div>
+              <p class="mt-1 text-xs text-neutral-500">Tipo de clave: basada en tiempo · 6 dígitos · 30 segundos.</p>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-2">
+              <button type="button" (click)="cerrar()"
+                      class="inline-flex h-10 items-center border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-600 hover:bg-neutral-100">
+                Cancelar
+              </button>
+              <button type="button" (click)="irACodigo()"
+                      class="inline-flex h-10 items-center gap-2 bg-[#58595B] px-4 text-sm font-bold text-white hover:bg-[#404142]">
+                Siguiente
+                <span class="material-icons text-[18px]">arrow_forward</span>
+              </button>
+            </div>
+          }
+
+          <!-- ACTIVAR · paso 2: código -->
+          @if (m === 'activar' && paso() === 'codigo') {
+            <p class="text-sm leading-6 text-neutral-700">
+              <strong>2.</strong> Ingrese el código de 6 dígitos que muestra la aplicación para confirmar la activación.
+            </p>
+
+            <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"
+                   [value]="codigo()" (input)="onCodigoTotp($any($event.target).value)" (keyup.enter)="activar()"
+                   class="h-12 w-full border border-neutral-400 bg-white text-center font-mono text-2xl tracking-[0.5em] text-neutral-900 outline-none placeholder:text-neutral-300 focus:border-[#58595B]" />
+
+            <div class="flex justify-end gap-3 pt-2">
+              <button type="button" (click)="paso.set('qr')" [disabled]="procesando()"
+                      class="inline-flex h-10 items-center border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-600 hover:bg-neutral-100 disabled:opacity-50">
+                Atrás
+              </button>
+              <button type="button" (click)="activar()" [disabled]="!codigoTotpValido() || procesando()"
+                      class="inline-flex h-10 items-center gap-2 bg-[#58595B] px-4 text-sm font-bold text-white hover:bg-[#404142] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500">
+                @if (procesando()) {
+                  <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+                }
+                Verificar y activar
+              </button>
+            </div>
+          }
+
+          <!-- DESACTIVAR / REGENERAR: confirmación de identidad -->
+          @if ((m === 'desactivar' || m === 'regenerar') && paso() === 'codigo') {
+            <div class="flex items-start gap-2 rounded border border-amber-300 bg-amber-50 px-3 py-2.5">
+              <span class="material-icons mt-px text-[18px] text-amber-700">info</span>
+              <p class="text-sm leading-5 text-amber-800">
+                @if (m === 'desactivar') {
+                  Su cuenta quedará protegida solo con la contraseña.
+                } @else {
+                  Los códigos de recuperación actuales dejarán de funcionar.
+                }
+                Confirme su identidad para continuar.
+              </p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[#D9182A]">Contraseña actual</label>
+              <div class="relative">
+                <input [type]="verClave() ? 'text' : 'password'" autocomplete="current-password" maxlength="100"
+                       [value]="clave()" (input)="clave.set($any($event.target).value); error.set(null)"
+                       class="w-full rounded border border-neutral-300 bg-white px-3 py-2 pr-10 text-sm text-neutral-800 outline-none hover:border-[#58595B] focus:border-[#58595B]" />
+                <button type="button" (click)="verClave.set(!verClave())"
+                        [attr.aria-label]="verClave() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                        class="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-neutral-400 hover:text-neutral-700">
+                  <span class="material-icons text-[20px]">{{ verClave() ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[#D9182A]">
+                Código de verificación o de recuperación
+              </label>
+              <input type="text" autocomplete="one-time-code" maxlength="11" placeholder="000000"
+                     [value]="codigo()" (input)="onCodigoConfirmacion($any($event.target).value)" (keyup.enter)="confirmar()"
+                     class="w-full rounded border border-neutral-300 bg-white px-3 py-2 font-mono text-sm tracking-wider text-neutral-800 outline-none hover:border-[#58595B] focus:border-[#58595B]" />
+            </div>
+
+            <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
+              <button type="button" (click)="cerrar()" [disabled]="procesando()"
+                      class="flex-1 rounded border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 disabled:opacity-50">
+                Cancelar
+              </button>
+              <button type="button" (click)="confirmar()" [disabled]="!confirmacionValida() || procesando()"
+                      class="flex flex-1 items-center justify-center gap-2 rounded px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                      [class]="m === 'desactivar' ? 'bg-[#D9182A] hover:bg-[#B81424]' : 'bg-[#58595B] hover:bg-[#404142]'">
+                @if (procesando()) {
+                  <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
+                }
+                {{ m === 'desactivar' ? 'Desactivar' : 'Regenerar' }}
+              </button>
+            </div>
+          }
+
+          <!-- Códigos de recuperación (se muestran una sola vez) -->
+          @if (paso() === 'codigos') {
+            <div class="flex items-start gap-2 rounded border border-amber-300 bg-amber-50 px-3 py-2.5">
+              <span class="material-icons mt-px text-[18px] text-amber-700">warning</span>
+              <p class="text-sm leading-5 text-amber-800">
+                Guárdelos en un lugar seguro. No se volverán a mostrar. Cada código sirve una sola vez
+                si pierde acceso a su aplicación autenticadora.
+              </p>
+            </div>
+
+            <ul class="grid grid-cols-2 gap-2">
+              @for (c of codigosRecuperacion(); track c) {
+                <li class="border border-neutral-300 bg-neutral-50 px-3 py-2 text-center font-mono text-sm tracking-wider text-neutral-900">
+                  {{ c }}
+                </li>
+              }
+            </ul>
+
+            <button type="button" (click)="copiarCodigos()"
+                    class="inline-flex h-10 w-full items-center justify-center gap-2 border border-[#58595B] bg-white text-sm font-bold text-[#58595B] hover:bg-[#58595B] hover:text-white">
+              <span class="material-icons text-[18px]">content_copy</span>
+              Copiar todos
+            </button>
+
+            <label class="flex cursor-pointer items-center gap-2">
+              <input type="checkbox" [checked]="guardeCodigos()"
+                     (change)="guardeCodigos.set($any($event.target).checked)"
+                     class="h-4 w-4 border-neutral-400 text-[#58595B] focus:ring-0" />
+              <span class="text-sm text-neutral-700">Ya guardé mis códigos de recuperación</span>
+            </label>
+
+            <div class="flex justify-end pt-2">
+              <button type="button" (click)="cerrar()" [disabled]="!guardeCodigos()"
+                      class="inline-flex h-10 items-center gap-2 bg-[#58595B] px-4 text-sm font-bold text-white hover:bg-[#404142] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500">
+                Finalizar
+              </button>
+            </div>
+          }
+
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -107,6 +107,14 @@
         <span class="material-icons text-[18px]">lock</span>
         Contraseña
       </button>
+      <button type="button" (click)="cambiarPestana('seguridad')"
+              class="-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm transition-colors"
+              [ngClass]="pestana() === 'seguridad'
+                ? 'border-[#D9182A] font-bold text-[#D9182A]'
+                : 'border-transparent font-medium text-[#58595B] hover:text-[#292929]'">
+        <span class="material-icons text-[18px]">phonelink_lock</span>
+        Seguridad
+      </button>
     </div>
 
     <div class="min-h-0 flex-1 overflow-y-auto px-5 py-5">
@@ -442,6 +450,10 @@
                 </button>
               </div>
             </form>
+          }
+
+          @case ('seguridad') {
+            <app-mfa-seguridad [embebido]="true" (modalAbierto)="mfaAbierto.set($event)" />
           }
         }
       }

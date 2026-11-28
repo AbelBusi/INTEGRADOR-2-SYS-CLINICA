@@ -5,8 +5,9 @@ import { AuthService } from '../../services/auth.service';
 import { RecuperarClaveComponent } from '../recuperar-clave/recuperar-clave.component';
 import { SeleccionarPerfilComponent } from '../seleccionar-perfil/seleccionar-perfil.component';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Perfil } from '../../models/auth.models';
+import { LoginResponse, Perfil } from '../../models/auth.models';
 import { RegistroPacienteComponent } from '../registro-paciente/registro-paciente.component';
+import { VerificarMfaComponent } from '../verificar-mfa/verificar-mfa.component';
 
 @Component({
   selector: 'app-login',
@@ -16,6 +17,7 @@ import { RegistroPacienteComponent } from '../registro-paciente/registro-pacient
     RecuperarClaveComponent,
     SeleccionarPerfilComponent,
     RegistroPacienteComponent,
+    VerificarMfaComponent,
   ],
   templateUrl: './login.component.html',
   styles: [],
@@ -33,9 +35,11 @@ export class LoginComponent {
   error = signal<string | null>(null);
   serverError = signal<string | null>(null);
   recordarme = signal<boolean>(false);
-  vista = signal<'login' | 'recuperar' | 'perfil' | 'registro'>('login');
+  vista = signal<'login' | 'recuperar' | 'perfil' | 'registro' | 'mfa'>('login');
 
   perfiles = signal<Perfil[]>([]);
+
+  tokenMfa = signal<string>('');
 
   private tokenSeleccion = '';
 
@@ -101,26 +105,45 @@ export class LoginComponent {
       next: (respuesta) => {
         this.cargando.set(false);
         this.guardarUsuarioRecordado();
-
-        if (
-          respuesta.requiere_seleccion_rol &&
-          respuesta.token_seleccion &&
-          respuesta.perfiles?.length
-        ) {
-          this.tokenSeleccion = respuesta.token_seleccion;
-          this.perfiles.set(respuesta.perfiles);
-          this.claveAcceso.set('');
-          this.vista.set('perfil');
-          return;
-        }
-
-        this.finalizarLogin();
+        this.procesarRespuesta(respuesta);
       },
       error: (err: HttpErrorResponse) => {
         this.cargando.set(false);
         this.serverError.set(this.mensajeDeError(err));
       },
     });
+  }
+
+  /** Decide el siguiente paso tras el login o tras verificar el segundo factor. */
+  procesarRespuesta(respuesta: LoginResponse): void {
+    if (respuesta.requiere_mfa && respuesta.token_mfa) {
+      this.tokenMfa.set(respuesta.token_mfa);
+      this.claveAcceso.set('');
+      this.vista.set('mfa');
+      return;
+    }
+
+    if (
+      respuesta.requiere_seleccion_rol &&
+      respuesta.token_seleccion &&
+      respuesta.perfiles?.length
+    ) {
+      this.tokenMfa.set('');
+      this.tokenSeleccion = respuesta.token_seleccion;
+      this.perfiles.set(respuesta.perfiles);
+      this.claveAcceso.set('');
+      this.vista.set('perfil');
+      return;
+    }
+
+    this.tokenMfa.set('');
+    this.finalizarLogin();
+  }
+
+  /** El token temporal venció: se vuelve al inicio con un mensaje claro. */
+  mfaExpirado(mensaje: string): void {
+    this.volverAlLogin();
+    this.error.set(mensaje);
   }
 
   elegirPerfil(idRol: number): void {
@@ -151,6 +174,7 @@ export class LoginComponent {
 
   volverAlLogin(): void {
     this.tokenSeleccion = '';
+    this.tokenMfa.set('');
     this.perfiles.set([]);
     this.claveAcceso.set('');
     this.error.set(null);

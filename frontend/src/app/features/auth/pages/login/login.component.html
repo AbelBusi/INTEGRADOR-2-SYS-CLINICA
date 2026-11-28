@@ -178,9 +178,17 @@
             (elegir)="elegirPerfil($event)"
             (volver)="volverAlLogin()"
           />
+        } @else if (vista() === 'mfa') {
+          <app-verificar-mfa
+            [usuario]="usuario()"
+            [tokenMfa]="tokenMfa()"
+            (verificado)="procesarRespuesta($event)"
+            (expirado)="mfaExpirado($event)"
+            (volver)="volverAlLogin()"
+          />
         } @else if (vista() === 'registro') {
-        <app-registro-paciente (volver)="vista.set('login')" />
-      } @else {
+          <app-registro-paciente (volver)="vista.set('login')" />
+        } @else {
           <app-recuperar-clave (volver)="vista.set('login')" />
         }
 
