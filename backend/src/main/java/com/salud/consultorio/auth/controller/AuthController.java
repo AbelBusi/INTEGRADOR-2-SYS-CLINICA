@@ -40,6 +40,15 @@ public class AuthController {
 
     }
 
+    @PostMapping("/verificar-mfa")
+    public ResponseEntity<LoginResponse> verificarMfa(
+            @Valid @RequestBody VerificarMfaRequest dto
+    ) {
+
+        return ResponseEntity.ok(authServicio.verificarMfa(dto));
+
+    }
+
     @GetMapping("/perfiles")
     public ResponseEntity<List<PerfilDTO>> perfiles(Authentication authentication) {
 

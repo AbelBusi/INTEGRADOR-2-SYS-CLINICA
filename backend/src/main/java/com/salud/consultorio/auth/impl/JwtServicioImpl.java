@@ -20,6 +20,7 @@ import java.util.Map;
 public class JwtServicioImpl implements IJwtServicio {
 
     private static final long EXPIRACION_SELECCION_MS = 5 * 60 * 1000L;
+    private static final long EXPIRACION_MFA_MS = 5 * 60 * 1000L;
 
     @Value("${aplication.security.jwt.secret}")
     private String secretKey;
@@ -48,15 +49,25 @@ public class JwtServicioImpl implements IJwtServicio {
 
     @Override
     public String generarTokenSeleccion(Usuario usuario) {
+        return construirTokenTemporal(usuario, TIPO_SELECCION, EXPIRACION_SELECCION_MS);
+    }
+
+    /** Token temporal tras validar la contraseña cuando falta el segundo factor. Sin roles ni permisos. */
+    @Override
+    public String generarTokenMfa(Usuario usuario) {
+        return construirTokenTemporal(usuario, TIPO_MFA, EXPIRACION_MFA_MS);
+    }
+
+    private String construirTokenTemporal(Usuario usuario, String tipo, long expiracion) {
 
         long ahora = System.currentTimeMillis();
 
         return Jwts.builder()
                 .id(usuario.getId().toString())
-                .claims(Map.of("tipo", TIPO_SELECCION))
+                .claims(Map.of("tipo", tipo))
                 .subject(usuario.getUsuario())
                 .issuedAt(new Date(ahora))
-                .expiration(new Date(ahora + EXPIRACION_SELECCION_MS))
+                .expiration(new Date(ahora + expiracion))
                 .signWith(getSignInKey())
                 .compact();
     }

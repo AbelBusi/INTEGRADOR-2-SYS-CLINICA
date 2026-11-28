@@ -1,6 +1,7 @@
 package com.salud.consultorio.configuration;
 
 import com.salud.consultorio.auth.exception.CorreoEnvioException;
+import com.salud.consultorio.auth.exception.MfaException;
 import com.salud.consultorio.auth.exception.OperacionBloqueadaException;
 import com.salud.consultorio.auth.exception.UsuarioInactivoException;
 import com.salud.consultorio.model.payload.MensajeResponse;
@@ -31,6 +32,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(respuesta);
     }
 
+    @ExceptionHandler(MfaException.class)
+    public ResponseEntity<Map<String, Object>> handleMfa(MfaException e) {
+        Map<String, Object> respuesta = new HashMap<>();
+        respuesta.put("mensaje", e.getMessage());
+        respuesta.put("codigo", e.getCodigo());
+        respuesta.put("object", null);
+        return ResponseEntity.status(e.getEstado()).body(respuesta);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public Map<String,String> handleMethodArgumentNotValidException(MethodArgumentNotValidException e){
 
@@ -38,14 +48,14 @@ public class GlobalExceptionHandler {
 
         e.getBindingResult().getAllErrors().forEach( error ->{
 
-            String fieldName = ((FieldError) error).getField();
+                    String fieldName = ((FieldError) error).getField();
 
-            String message = error.getDefaultMessage();
+                    String message = error.getDefaultMessage();
 
-            errorMap.put(fieldName,message);
+                    errorMap.put(fieldName,message);
 
                 }
-                );
+        );
 
         return errorMap;
     }
