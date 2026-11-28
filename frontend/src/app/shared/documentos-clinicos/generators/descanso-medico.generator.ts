@@ -32,6 +32,7 @@ export async function generarPdfDescansoMedico(
   const cancelado = descanso.estado === 'CANCELADO';
   const url = urlVerificacion(descanso.codigoDocumento);
   const qr = await generarQr(url);
+
   doc.setProperties({
     title: `Descanso médico ${descanso.numero}${cancelado ? ' (cancelado)' : ''}`,
     subject: descanso.numero,
@@ -75,8 +76,8 @@ export async function generarPdfDescansoMedico(
     y += 5;
   }
 
-  // ---- Firma electrónica con sello ----
-  y = asegurarEspacio(doc, y + 3, 78);
+  // ---- Firma electrónica con sello y QR ----
+  y = asegurarEspacio(doc, y + 3, 50);
   y = seccion(doc, 'Firma electrónica interna', y);
 
   dibujarSello(doc, MARGEN + 14, y + 13, descanso.hashContenido, cancelado);
@@ -110,8 +111,11 @@ export async function generarPdfDescansoMedico(
   doc.setFont('courier', 'normal');
   doc.setFontSize(8);
   doc.text(`ID ${descanso.codigoDocumento}`, x0, y + 27.5);
+
   dibujarQr(doc, qr, ANCHO_PAGINA - MARGEN - 26.5, y, 25);
-  y += 33;
+
+  y += 36;
+
   // ---- Cancelación ----
   if (cancelado && descanso.cancelacion) {
     y = asegurarEspacio(doc, y + 3, 40);
@@ -124,6 +128,25 @@ export async function generarPdfDescansoMedico(
   pieDePagina(doc, cancelado, url);
 
   return doc.output('blob');
+}
+
+async function generarQr(url: string): Promise<string> {
+  const modulo = await import('qrcode');
+  const fabrica = (modulo as unknown as { default?: typeof modulo }).default ?? modulo;
+
+  return fabrica.toDataURL(url, { margin: 0, width: 300, errorCorrectionLevel: 'M' });
+}
+
+function dibujarQr(doc: jsPDF, dataUrl: string, x: number, y: number, lado: number): void {
+  doc.setDrawColor(...GRIS);
+  doc.setLineWidth(0.3);
+  doc.rect(x - 1.5, y - 1.5, lado + 3, lado + 3, 'S');
+  doc.addImage(dataUrl, 'PNG', x, y, lado, lado);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.5);
+  doc.setTextColor(...GRIS);
+  doc.text('ESCANEE PARA VERIFICAR', x + lado / 2, y + lado + 5, { align: 'center' });
 }
 
 /** Sello gráfico: anillo de 64 marcas derivadas de la huella + escudo con check (o X si está cancelado). */
@@ -192,7 +215,10 @@ function dibujarMarcaAgua(doc: jsPDF): void {
   doc.setTextColor(...GRIS);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(46);
-  doc.text('JOSÉ OLAYA BALANDRA', ANCHO_PAGINA / 2, ALTO_PAGINA / 2, { align: 'center', angle: 45 });
+  doc.text('JOSÉ OLAYA BALANDRA', ANCHO_PAGINA / 2, ALTO_PAGINA / 2, {
+    align: 'center',
+    angle: 45,
+  });
   doc.restoreGraphicsState();
 }
 
@@ -225,7 +251,10 @@ function dibujarEncabezado(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
   doc.setTextColor(...TEXTO);
-  const nombre = doc.splitTextToSize(ESTABLECIMIENTO.nombre, ANCHO_PAGINA - MARGEN - xTexto) as string[];
+  const nombre = doc.splitTextToSize(
+    ESTABLECIMIENTO.nombre,
+    ANCHO_PAGINA - MARGEN - xTexto,
+  ) as string[];
   doc.text(nombre, xTexto, MARGEN + 2);
 
   let y = MARGEN + 16;
@@ -297,25 +326,6 @@ function asegurarEspacio(doc: jsPDF, y: number, necesario: number): number {
   dibujarMarcaAgua(doc);
 
   return MARGEN;
-}
-
-async function generarQr(url: string): Promise<string> {
-  const modulo = await import('qrcode');
-  const fabrica = (modulo as unknown as { default?: typeof modulo }).default ?? modulo;
-
-  return fabrica.toDataURL(url, { margin: 0, width: 300, errorCorrectionLevel: 'M' });
-}
-
-function dibujarQr(doc: jsPDF, dataUrl: string, x: number, y: number, lado: number): void {
-  doc.setDrawColor(...GRIS);
-  doc.setLineWidth(0.3);
-  doc.rect(x - 1.5, y - 1.5, lado + 3, lado + 3, 'S');
-  doc.addImage(dataUrl, 'PNG', x, y, lado, lado);
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(6.5);
-  doc.setTextColor(...GRIS);
-  doc.text('ESCANEE PARA VERIFICAR', x + lado / 2, y + lado + 5, { align: 'center' });
 }
 
 function pieDePagina(doc: jsPDF, cancelado: boolean, url: string): void {

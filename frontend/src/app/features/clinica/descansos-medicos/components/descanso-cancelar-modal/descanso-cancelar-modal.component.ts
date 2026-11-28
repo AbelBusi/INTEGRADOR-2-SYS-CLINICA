@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { ToastService } from '../../../../../core/services/toast.service';
+import { ActivarMfaModalComponent } from '../../../../../shared/documentos-clinicos/components/activar-mfa-modal/activar-mfa-modal.component';
 import { DescansoVerificacionModalComponent } from '../../../../../shared/documentos-clinicos/components/descanso-verificacion-modal/descanso-verificacion-modal.component';
 import { DescansoMedico } from '../../../../../shared/documentos-clinicos/interface/descanso-medico.interface';
 import { DescansoMedicoService } from '../../../../../shared/documentos-clinicos/services/descanso-medico.service';
@@ -11,11 +12,17 @@ import {
   mensajeError,
   textoDias,
 } from '../../../../../shared/documentos-clinicos/utils/descanso-medico.util';
+import { MfaService } from '../../../../auth/services/mfa.service';
 
 @Component({
   selector: 'app-descanso-cancelar-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, DescansoVerificacionModalComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    DescansoVerificacionModalComponent,
+    ActivarMfaModalComponent,
+  ],
   templateUrl: './descanso-cancelar-modal.component.html',
 })
 export class DescansoCancelarModalComponent {
@@ -24,6 +31,7 @@ export class DescansoCancelarModalComponent {
   @Output() cancelado = new EventEmitter<DescansoMedico>();
 
   private readonly service = inject(DescansoMedicoService);
+  private readonly mfaService = inject(MfaService);
   private readonly toast = inject(ToastService);
 
   readonly limiteMotivo = 500;
@@ -34,6 +42,8 @@ export class DescansoCancelarModalComponent {
   intentado = signal(false);
   verificando = signal(false);
   procesando = signal(false);
+  comprobandoMfa = signal(false);
+  mostrarActivarMfa = signal(false);
   errorVerificacion = signal<string | null>(null);
   errorGeneral = signal<string | null>(null);
 
@@ -45,10 +55,35 @@ export class DescansoCancelarModalComponent {
     this.intentado.set(true);
     this.errorGeneral.set(null);
 
-    if (this.motivoInvalido) {
+    if (this.motivoInvalido || this.comprobandoMfa()) {
       return;
     }
 
+    this.comprobandoMfa.set(true);
+
+    this.mfaService.estado().subscribe({
+      next: (estado) => {
+        this.comprobandoMfa.set(false);
+
+        if (!estado.habilitado) {
+          this.mostrarActivarMfa.set(true);
+          return;
+        }
+
+        this.errorVerificacion.set(null);
+        this.verificando.set(true);
+      },
+      error: (error) => {
+        this.comprobandoMfa.set(false);
+        this.errorGeneral.set(
+          mensajeError(error, 'No se pudo comprobar la verificación en dos pasos.'),
+        );
+      },
+    });
+  }
+
+  alActivarMfa(): void {
+    this.mostrarActivarMfa.set(false);
     this.errorVerificacion.set(null);
     this.verificando.set(true);
   }
@@ -80,7 +115,7 @@ export class DescansoCancelarModalComponent {
           this.procesando.set(false);
           const mensaje = mensajeError(error, 'No se pudo cancelar el descanso médico.');
 
-          if (error?.status === 400) {
+          if (error?.status === 400 || error?.status === 429) {
             this.errorVerificacion.set(mensaje);
             return;
           }

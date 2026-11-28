@@ -21,7 +21,8 @@ export class MfaSeguridadComponent implements OnInit {
   embebido = input<boolean>(false);
   /** Avisa si hay un modal propio abierto, para que el contenedor no se cierre debajo (ej. Escape). */
   modalAbierto = output<boolean>();
-
+  /** Avisa el estado actual de la verificación cada vez que se consulta (al iniciar y tras activar/desactivar). */
+  habilitadoCambio = output<boolean>();
   private readonly mfaService = inject(MfaService);
   private readonly toastService = inject(ToastService);
 
@@ -76,6 +77,7 @@ export class MfaSeguridadComponent implements OnInit {
       next: (estado) => {
         this.estado.set(estado);
         this.cargandoEstado.set(false);
+        this.habilitadoCambio.emit(estado.habilitado);
       },
       error: (e) => {
         this.errorEstado.set(

@@ -39,6 +39,7 @@ import {
   textoDias,
 } from '../../utils/descanso-medico.util';
 import { abrirEnPestana, descargarArchivo } from '../../utils/pdf-salida.util';
+import { ActivarMfaModalComponent } from '../activar-mfa-modal/activar-mfa-modal.component';
 import { DescansoPoliticasModalComponent } from '../descanso-politicas-modal/descanso-politicas-modal.component';
 import { DescansoVerificacionModalComponent } from '../descanso-verificacion-modal/descanso-verificacion-modal.component';
 import { SelloFirmaComponent } from '../sello-firma/sello-firma.component';
@@ -52,6 +53,7 @@ import { SelloFirmaComponent } from '../sello-firma/sello-firma.component';
     DescansoVerificacionModalComponent,
     DescansoPoliticasModalComponent,
     DescansoCancelarModalComponent,
+    ActivarMfaModalComponent,
     SelloFirmaComponent,
   ],
   templateUrl: './descanso-medico-modal.component.html',
@@ -112,6 +114,9 @@ export class DescansoMedicoModalComponent implements OnInit, OnDestroy {
   );
   plazoVencido = computed(
     () => this.bloqueadoSinDescanso() && this.contexto()?.codigoBloqueo === 'PLAZO_VENCIDO',
+  );
+  mfaNoActivado = computed(
+    () => this.bloqueadoSinDescanso() && this.contexto()?.codigoBloqueo === 'MFA_NO_ACTIVADO',
   );
 
   segundosCancelar = computed(() => {
@@ -257,6 +262,10 @@ export class DescansoMedicoModalComponent implements OnInit, OnDestroy {
     this.mostrarPoliticas.set(false);
   }
 
+  alActivarMfa(): void {
+    this.cargar();
+  }
+
   solicitarEmision(): void {
     this.intentado.set(true);
     this.errorEmision.set(null);
@@ -316,7 +325,7 @@ export class DescansoMedicoModalComponent implements OnInit, OnDestroy {
           this.emitiendo.set(false);
           const mensaje = mensajeError(error, 'No se pudo generar el descanso médico.');
 
-          if (error?.status === 400) {
+          if (error?.status === 400 || error?.status === 429) {
             this.errorVerificacion.set(mensaje);
             return;
           }
@@ -328,6 +337,7 @@ export class DescansoMedicoModalComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** Tras cancelar, vuelve el formulario con los datos anteriores para corregirlos (si sigue dentro de las 24 h). */
   alCancelarDescanso(cancelado: DescansoMedico): void {
     this.mostrarCancelar.set(false);
     this.detenerReloj();

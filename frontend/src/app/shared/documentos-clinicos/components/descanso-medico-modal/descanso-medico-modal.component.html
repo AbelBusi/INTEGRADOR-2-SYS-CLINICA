@@ -1,5 +1,11 @@
-@if (!cargando() && bloqueadoSinDescanso()) {
+@if (!cargando() && mfaNoActivado()) {
 
+  <app-activar-mfa-modal
+    (activado)="alActivarMfa()"
+    (close)="cerrar()"
+  ></app-activar-mfa-modal>
+
+} @else if (!cargando() && bloqueadoSinDescanso()) {
   <!-- Advertencia: no se permite ingresar al formulario -->
   <div class="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4" (click)="cerrar()">
 
@@ -125,8 +131,8 @@
               <div class="flex items-start gap-3 rounded-md border border-gray-200 bg-gray-50 px-3 py-2.5">
                 <span class="material-icons text-[20px] text-[#0d6b68]">task_alt</span>
                 <p class="text-sm leading-5 text-gray-700">
-                  Esta atención ya tiene un descanso médico emitido. No se puede generar otro.
-                </p>
+                  Esta atención ya tiene un descanso médico vigente. Para emitir otro, primero debes cancelarlo
+                  (solo dentro de los {{ minutosCancelacion }} minutos posteriores a su emisión).                </p>
               </div>
 
               <div class="flex items-center gap-3 rounded-md border border-gray-200 bg-white px-3 py-2.5">
@@ -481,8 +487,8 @@
                     <div>
                       <p class="border-b border-gray-200 pb-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-500">Emisión y firma electrónica interna</p>
                       <p class="mt-1.5 text-gray-500">
-                        La fecha y hora de emisión, el identificador, el sello de firma, la huella y el código QR de verificación
-                        se generan al confirmar con el código de verificación.
+                        La fecha y hora de emisión, el identificador, el sello de firma y el código QR de verificación
+                        se generan al confirmar con el código de tu aplicación autenticadora.
                       </p>
                       <p class="mt-1.5 font-semibold">{{ d.medicoNombre }}</p>
                     </div>

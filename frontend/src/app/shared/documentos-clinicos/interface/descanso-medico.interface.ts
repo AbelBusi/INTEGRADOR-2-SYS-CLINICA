@@ -37,7 +37,8 @@ export interface DescansoMedico {
   segundosParaCancelar: number | null;
 }
 
-export type CodigoBloqueo = 'YA_EMITIDO' | 'NO_ATENDIDA' | 'PLAZO_VENCIDO' | 'NO_RESPONSABLE';
+export type CodigoBloqueo =
+  'YA_EMITIDO' | 'NO_ATENDIDA' | 'PLAZO_VENCIDO' | 'NO_RESPONSABLE' | 'MFA_NO_ACTIVADO';
 
 export interface DescansoMedicoContexto {
   descanso: DescansoMedico | null;

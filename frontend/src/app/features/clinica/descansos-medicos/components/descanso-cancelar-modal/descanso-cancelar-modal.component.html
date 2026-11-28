@@ -84,9 +84,10 @@
             </button>
             <button
               type="button"
+              [disabled]="comprobandoMfa()"
               (click)="solicitar()"
               class="flex-1 px-4 py-2 text-sm font-semibold text-white bg-[#D9182A] hover:bg-[#B81424] rounded transition-colors disabled:opacity-50">
-              Cancelar descanso
+              {{ comprobandoMfa() ? 'Comprobando...' : 'Cancelar descanso' }}
             </button>
           </div>
         </div>
@@ -99,7 +100,7 @@
 @if (verificando()) {
   <app-descanso-verificacion-modal
     subtitulo="Confirma la cancelación del descanso médico"
-    descripcion="Ingresa el código de verificación de seis dígitos. El descanso quedará registrado como cancelado y no se podrá revertir."
+    descripcion="Ingresa el código de 6 dígitos de tu aplicación autenticadora. El descanso quedará registrado como cancelado y no se podrá revertir."
     textoConfirmar="Confirmar cancelación"
     textoProcesando="Cancelando..."
     [procesando]="procesando()"
@@ -107,4 +108,12 @@
     (confirmar)="confirmar($event)"
     (cancelar)="cancelarVerificacion()"
   ></app-descanso-verificacion-modal>
+}
+
+@if (mostrarActivarMfa()) {
+  <app-activar-mfa-modal
+    mensaje="Para cancelar descansos médicos necesitas activar la verificación en dos pasos."
+    (activado)="alActivarMfa()"
+    (close)="mostrarActivarMfa.set(false)"
+  ></app-activar-mfa-modal>
 }

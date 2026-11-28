@@ -22,7 +22,7 @@ export class DescansoVerificacionModalComponent implements AfterViewInit {
   @Input() error: string | null = null;
   @Input() subtitulo = 'Confirma la emisión del descanso médico';
   @Input() descripcion =
-    'Ingresa el código de verificación de seis dígitos. Una vez generado, el descanso médico no se puede modificar ni emitir de nuevo para esta atención.';
+    'Ingresa el código de 6 dígitos que muestra tu aplicación autenticadora. Una vez generado, el descanso médico no se puede modificar; solo puede cancelarse dentro del plazo establecido.';
   @Input() textoConfirmar = 'Confirmar y generar';
   @Input() textoProcesando = 'Generando...';
 

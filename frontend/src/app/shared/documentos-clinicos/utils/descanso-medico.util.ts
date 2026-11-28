@@ -1,5 +1,8 @@
 const pad = (n: number): string => String(n).padStart(2, '0');
 
+export const LIMITE_DIAS_DESCANSO = 30;
+export const MINUTOS_PARA_CANCELAR = 20;
+
 export function hoyIso(): string {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -46,7 +49,14 @@ export function textoDias(dias: number | null | undefined): string {
 }
 
 export function etiquetaMetodo(metodo: string): string {
-  return metodo === 'CODIGO_TEMPORAL' ? 'Código de verificación temporal' : metodo;
+  switch (metodo) {
+    case 'TOTP':
+      return 'Verificación en dos pasos (TOTP)';
+    case 'CODIGO_TEMPORAL':
+      return 'Código de verificación temporal';
+    default:
+      return metodo;
+  }
 }
 
 export function mensajeError(error: any, porDefecto: string): string {
@@ -87,9 +97,6 @@ export function formatearFechaEvento(iso: string | null | undefined): string {
 
   return `${dia} · ${hora}`;
 }
-
-export const LIMITE_DIAS_DESCANSO = 30;
-export const MINUTOS_PARA_CANCELAR = 20;
 
 /** Suma días a una fecha 'YYYY-MM-DD' sin pasar por zonas horarias. */
 export function sumarDias(iso: string, dias: number): string {
