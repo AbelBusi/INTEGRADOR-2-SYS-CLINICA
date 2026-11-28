@@ -33,6 +33,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.springframework.transaction.annotation.Propagation;
 
 /**
  * Los métodos que validan códigos usan noRollbackFor = MfaException: el contador de intentos y la
@@ -116,6 +117,31 @@ public class MfaServicioImpl implements IMfaServicio {
         String uri = construirUri(usuario.getUsuario(), secreto);
 
         return new MfaConfiguracionResponse(secreto, uri, qr.generarDataUri(uri));
+    }
+
+    /**
+     * Transacción propia: el contador de intentos, el bloqueo temporal y el paso TOTP usado (anti-reutilización)
+     * se guardan aunque la operación que lo invoca se revierta.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW, noRollbackFor = MfaException.class)
+    @Override
+    public boolean confirmarCodigoTotp(Integer idUsuario, String codigo) {
+
+        Usuario usuario = usuarioRepositorio.findById(idUsuario)
+                .orElseThrow(() -> new EntityNotFoundException("No existe el usuario"));
+
+        UsuarioMfa mfa = mfaHabilitadoBloqueado(usuario);
+
+        // Si la cuenta ya está bloqueada, el 429 se propaga tal cual.
+        validarNoBloqueado(mfa);
+
+        try {
+            verificarTotp(usuario, mfa, codigo);
+            return true;
+        } catch (MfaException e) {
+            // Código incorrecto (el fallo ya quedó contado y auditado por registrarFallo).
+            return false;
+        }
     }
 
     @Transactional(noRollbackFor = MfaException.class)

@@ -90,6 +90,11 @@ public class DescansoMedicoGestionServicioImpl implements IDescansoMedicoGestion
                             + DescansoMedicoReglas.MINUTOS_PARA_CANCELAR + " minutos posteriores a su emisión.");
         }
 
+        if (!verificacionServicio.estaHabilitado(usuario.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Para cancelar descansos médicos debes activar la verificación en dos pasos.");
+        }
+
         if (!verificacionServicio.verificar(usuario.getId(), dto.codigoVerificacion())) {
             auditoriaServicio.registrarCodigoInvalidoCancelacion(d, usuario, ipOrigen);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El código de verificación es incorrecto.");

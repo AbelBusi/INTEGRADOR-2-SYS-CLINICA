@@ -21,4 +21,7 @@ public interface IMfaServicio {
 
     /** Segundo factor del login. Lanza MfaException si el código no es válido o la cuenta está bloqueada. */
     void verificarLogin(Usuario usuario, String codigo, boolean recuperacion);
+
+    boolean confirmarCodigoTotp(Integer idUsuario, String codigo);
+
 }

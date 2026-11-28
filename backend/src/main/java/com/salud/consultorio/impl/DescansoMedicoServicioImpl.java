@@ -160,6 +160,10 @@ public class DescansoMedicoServicioImpl implements IDescansoMedicoServicio {
             return new Bloqueo("NO_RESPONSABLE", HttpStatus.FORBIDDEN,
                     "Solo el médico responsable de la atención puede generar el descanso médico.");
         }
+        if (!verificacionServicio.estaHabilitado(usuario.getId())) {
+            return new Bloqueo("MFA_NO_ACTIVADO", HttpStatus.FORBIDDEN,
+                    "Para emitir descansos médicos debes activar la verificación en dos pasos.");
+        }
         return null;
     }
 
