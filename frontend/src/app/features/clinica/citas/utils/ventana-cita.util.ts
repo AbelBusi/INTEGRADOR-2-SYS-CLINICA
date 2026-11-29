@@ -1,4 +1,5 @@
 import { CitaFila } from '../interface/cita.interface';
+import { ahoraPeru } from '../../../../core/utils/fecha.util';
 
 const LIMITE_CANCELACION_MS = 2 * 60 * 60 * 1000;
 
@@ -7,7 +8,7 @@ function inicioDeCita(cita: CitaFila): Date {
 }
 export const MOTIVO_EN_ATENCION = 'No se puede cancelar: la cita tiene una atención en curso.';
 
-export function puedeCancelarCita(cita: CitaFila, ahora: Date = new Date()): boolean {
+export function puedeCancelarCita(cita: CitaFila, ahora: Date = ahoraPeru()): boolean {
   return (
     cita.estado === 1 &&
     !cita.inicioAtencion &&

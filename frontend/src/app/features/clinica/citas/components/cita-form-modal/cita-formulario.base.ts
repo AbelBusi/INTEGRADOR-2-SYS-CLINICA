@@ -3,6 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DerivacionCita } from '../../interface/derivacion.interface';
 import { DerivacionService } from '../../services/derivacion.service';
+import { ahoraPeru } from '../../../../../core/utils/fecha.util';
+
 import { ESTADO_DERIVACION, mensajeBloqueoDerivacion } from '../../utils/derivacion.util';
 import {
   Observable,
@@ -88,7 +90,7 @@ export abstract class CitaFormularioBase {
 
   readonly duraciones = DURACIONES;
   readonly dias = DIAS_SEMANA;
-  readonly hoy = new Date();
+  readonly hoy = ahoraPeru();
   readonly hoyISO = aISO(this.hoy);
   readonly MIN_BUSQUEDA = 3;
 

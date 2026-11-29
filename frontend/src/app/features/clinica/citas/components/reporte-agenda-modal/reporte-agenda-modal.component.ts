@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { hoyPeru } from '../../../../../core/utils/fecha.util';
 
 import { infoEstado, OPCIONES_ESTADO } from '../../interface/cita.interface';
 import {
@@ -26,7 +27,7 @@ export class ReporteAgendaModalComponent extends ReporteCitaBase {
   readonly opcionesEstado = OPCIONES_ESTADO;
   readonly fechaIsoTexto = fechaIsoTexto;
 
-  fecha = signal(isoLocal(new Date()));
+  fecha = signal(hoyPeru());
   idMedico = signal<number | 'todos'>('todos');
   estado = signal<number | 'todos'>('todos');
 
@@ -58,12 +59,12 @@ export class ReporteAgendaModalComponent extends ReporteCitaBase {
   }
 
   desplazar(dias: number): void {
-    const [anio, mes, dia] = (this.fecha() || isoLocal(new Date())).split('-').map(Number);
+    const [anio, mes, dia] = (this.fecha() || hoyPeru()).split('-').map(Number);
     this.fecha.set(isoLocal(new Date(anio, mes - 1, dia + dias)));
   }
 
   irAHoy(): void {
-    this.fecha.set(isoLocal(new Date()));
+    this.fecha.set(hoyPeru());
   }
 
   exportar(): void {

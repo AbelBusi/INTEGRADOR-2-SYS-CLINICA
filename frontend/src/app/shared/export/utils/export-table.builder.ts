@@ -1,5 +1,7 @@
 import { EXPORT_ESTABLISHMENT_NAME } from '../constants/export.constants';
 import { ExportError } from '../interface/export.error';
+import { ahoraPeru } from '../../../core/utils/fecha.util';
+
 import {
   ExportModuleConfig,
   ExportRequest,
@@ -46,7 +48,7 @@ export function buildExportTable<T>(
   return {
     title: request.reportName,
     establishment: config.establishmentName ?? EXPORT_ESTABLISHMENT_NAME,
-    generatedAt: request.includeGeneratedDate ? new Date() : null,
+    generatedAt: request.includeGeneratedDate ? ahoraPeru() : null,
     filters: config.getFilters?.() ?? [],
     columns: tableColumns,
     rows: tableRows,

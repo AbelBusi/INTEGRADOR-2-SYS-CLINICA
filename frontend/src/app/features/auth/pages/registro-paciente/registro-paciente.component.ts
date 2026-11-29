@@ -11,6 +11,7 @@ import {
 import { RegistroPacienteService } from '../../services/registro-paciente.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { extraerMensajeError } from '../../../../utils/mensaje-error.util';
+import { hoyPeru } from '../../../../core/utils/fecha.util';
 
 @Component({
   selector: 'app-registro-paciente',
@@ -46,9 +47,7 @@ export class RegistroPacienteComponent {
     exito: 'Registro completado.',
   };
 
-  readonly fechaMaxima = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10);
+  readonly fechaMaxima = hoyPeru();
 
   readonly paso = signal<PasoRegistro>('identificacion');
   readonly cargando = signal<boolean>(false);

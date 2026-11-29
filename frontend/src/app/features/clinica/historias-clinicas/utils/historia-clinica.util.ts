@@ -4,6 +4,7 @@ import {
   URGENCIA_DERIVACION,
 } from '../constants/historia-clinica.constants';
 import { FactorRh, GrupoSanguineo, HistoriaClinica } from '../interface/historia-clinica.interface';
+import { ahoraPeru } from '../../../../core/utils/fecha.util';
 
 /** 'yyyy-MM-dd' o 'yyyy-MM-ddTHH:mm:ss' -> 'dd/MM/yyyy'. Evita new Date() para no desfasar por zona horaria. */
 export function formatearFecha(valor: string | null | undefined): string {
@@ -34,7 +35,7 @@ export function formatearFechaHora(valor: string | null | undefined): string {
 }
 
 export function fechaHoraActual(): string {
-  const d = new Date();
+  const d = ahoraPeru();
   const dos = (n: number) => String(n).padStart(2, '0');
   return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
 }
@@ -44,7 +45,7 @@ export function calcularEdad(fechaNacimiento: string | null | undefined): string
     return '';
   }
   const [a, m, d] = fechaNacimiento.substring(0, 10).split('-').map(Number);
-  const hoy = new Date();
+  const hoy = ahoraPeru();
   let edad = hoy.getFullYear() - a;
   if (hoy.getMonth() + 1 < m || (hoy.getMonth() + 1 === m && hoy.getDate() < d)) {
     edad--;

@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { ahoraPeru } from '../../../core/utils/fecha.util';
+
 import { firstValueFrom, isObservable } from 'rxjs';
 
 import { EXPORT_FORMAT_META } from '../constants/export.constants';
@@ -41,7 +43,7 @@ export class ExportService {
       buildFileName(
         request.fileName,
         extension,
-        request.appendDateToFileName ? new Date() : undefined,
+        request.appendDateToFileName ? ahoraPeru() : undefined,
       ),
     );
   }

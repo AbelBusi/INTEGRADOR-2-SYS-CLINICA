@@ -1,4 +1,6 @@
 import { EstadoVigencia, FechaApi, HoraApi } from '../interface/horario.interface';
+import { aFechaIso } from '../../../../core/utils/fecha.util';
+
 export const DIAS_SEMANA = [
   { numero: 1, corto: 'LUN', largo: 'Lunes' },
   { numero: 2, corto: 'MAR', largo: 'Martes' },
@@ -182,11 +184,7 @@ export function aFechaISO(valor: FechaApi): string {
   return valor.substring(0, 10);
 }
 
-export function aISO(fecha: Date): string {
-  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-  const dia = String(fecha.getDate()).padStart(2, '0');
-  return `${fecha.getFullYear()}-${mes}-${dia}`;
-}
+export const aISO = aFechaIso;
 
 export function fechaDesdeISO(iso: string): Date {
   const [anio, mes, dia] = iso.split('-').map(Number);

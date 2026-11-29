@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+import { formatearInstantePeru } from '../../../../core/utils/fecha.util';
 
 import { SelloFirmaComponent } from '../../../../shared/documentos-clinicos/components/sello-firma/sello-firma.component';
 import { ESTABLECIMIENTO } from '../../../../shared/documentos-clinicos/constants/documento-clinico.constants';
@@ -46,7 +47,7 @@ export class VerificarDescansoComponent implements OnInit {
     this.service.verificar(this.codigo).subscribe({
       next: (response) => {
         this.resultado.set(response.object ?? null);
-        this.consultadoEn.set(new Date().toLocaleString('es-PE'));
+        this.consultadoEn.set(formatearInstantePeru());
         this.cargando.set(false);
       },
       error: () => {

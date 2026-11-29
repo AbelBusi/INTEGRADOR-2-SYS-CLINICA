@@ -10,6 +10,8 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EmpleadoAgenda, TramoDetalle } from '../../interface/horario.interface';
+import { hoyPeru } from '../../../../../core/utils/fecha.util';
+
 import {
   DIAS_SEMANA,
   aFechaISO,
@@ -44,8 +46,7 @@ export class VerHorarioEmpleadoModalComponent implements OnChanges {
   @Output() close = new EventEmitter<void>();
   @Output() cambio = new EventEmitter<void>();
 
-  readonly hoyISO = aISO(new Date());
-
+  readonly hoyISO = hoyPeru();
   cargando = signal(false);
   eliminandoId = signal<number | null>(null);
   editando = signal<TramoDetalle | null>(null);

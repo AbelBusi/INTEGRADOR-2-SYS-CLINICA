@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ahoraPeru } from '../../../../../core/utils/fecha.util';
 
 import {
   documentoPendientes,
@@ -36,7 +37,7 @@ export class ReportePendientesModalComponent extends ReporteCitaBase {
   medicos = computed(() => opcionesMedico(this.fuente()));
 
   filas = computed(() =>
-    filasPendientes(this.fuente(), this.pendientes(), this.idMedico(), new Date()),
+    filasPendientes(this.fuente(), this.pendientes(), this.idMedico(), ahoraPeru()),
   );
 
   tarjetas = computed(() => tarjetasPendientes(this.filas()));
