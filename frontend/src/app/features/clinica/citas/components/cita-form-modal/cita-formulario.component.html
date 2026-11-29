@@ -29,7 +29,7 @@
             </div>
           </div>
 
-          @if (!form.modoEdicion()  && !form.derivacion()) {
+          @if (!form.modoEdicion()) {
             <div class="space-y-1.5">
               <label class="block text-xs font-semibold uppercase tracking-wider text-[#D9182A]">
                 Código de derivación
@@ -99,7 +99,7 @@
 
               <div class="flex items-center gap-2 rounded border border-neutral-200 bg-neutral-50 px-3 py-3 text-xs font-medium text-neutral-500">
                 <span class="h-4 w-4 animate-spin rounded-full border-2 border-neutral-300 border-t-[#D9182A]"></span>
-                Cargando el paciente creado...
+                Cargando el paciente...
               </div>
 
             } @else if (form.paciente(); as p) {
@@ -118,7 +118,7 @@
                     }
                   </div>
                 </div>
-                @if (!form.modoEdicion()  && !form.derivacion()) {
+                @if (form.permiteCambiarDatos()) {
                   <button
                     type="button"
                     (click)="form.quitarPaciente()"
@@ -208,7 +208,7 @@
                 Especialidad
               </label>
 
-              @if (form.especialidadSeleccionada(); as e) {
+              @if (form.especialidadMostrada(); as e) {
 
                 <div class="flex items-center justify-between gap-3 rounded border border-[#0d6b68]/30 bg-[#0d6b68]/[0.05] px-3 py-2.5">
                   <div class="flex min-w-0 items-center gap-3">
@@ -221,12 +221,12 @@
                         {{ e.nombre }}
                       </p>
                       <p class="text-xs text-neutral-500">
-                        {{ e.cantidadMedicos }} médicos activos
+                        {{ e.detalle }}
                       </p>
                     </div>
                   </div>
 
-                  @if (!form.modoEdicion()) {
+                  @if (form.permiteCambiarDatos()) {
                     <button
                       type="button"
                       (click)="form.quitarEspecialidad()"
@@ -279,9 +279,9 @@
                               class="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-neutral-50">
 
                               <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100">
-                    <span class="material-icons text-[18px] text-[#58595B]">
-                      medical_services
-                    </span>
+                                <span class="material-icons text-[18px] text-[#58595B]">
+                                  medical_services
+                                </span>
                               </div>
 
                               <div class="min-w-0">
@@ -359,12 +359,11 @@
             <textarea
               name="motivo"
               [ngModel]="form.motivo()"
-              (ngModelChange)="form.motivo.set($event)"
-              [readOnly]="form.derivacion() !== null"
-              [class.bg-neutral-100]="form.derivacion() !== null"
+              (ngModelChange)="form.onMotivoInput($event)"
+              [disabled]="form.motivoBloqueado()"
               maxlength="200"
               rows="3"
-              class="w-full resize-none rounded border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-800 placeholder-neutral-400 outline-none transition-colors hover:border-[#58595B] focus:border-[#58595B]"
+              class="w-full resize-none rounded border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-800 placeholder-neutral-400 outline-none transition-colors hover:border-[#58595B] focus:border-[#58595B] disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:hover:border-neutral-300"
               placeholder="Motivo de la consulta..."></textarea>
           </div>
 
