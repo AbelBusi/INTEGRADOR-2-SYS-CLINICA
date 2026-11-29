@@ -3,6 +3,13 @@ import { inject } from '@angular/core';
 import { AuthService } from '../../features/auth/services/auth.service';
 import { environment } from '../../../environments/environment';
 
+// Rutas de /auth que sí necesitan token
+const RUTAS_AUTH_PROTEGIDAS = [
+  '/auth/roles',
+  '/auth/cambiar-clave',
+  '/auth/logout',
+];
+
 export const apiInterceptor: HttpInterceptorFn = (req, next) => {
   if (req.url.includes('miapi.cloud')) {
     return next(req);
@@ -15,19 +22,17 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
 
   if (url.startsWith('/')) {
     const baseUrl = environment.apiUrl.replace(/\/+$/, '');
-    const path = url.startsWith(`${baseUrl}/`) || url === baseUrl ? url : `${baseUrl}${url}`;
-
-    url = path;
+    url = url.startsWith(`${baseUrl}/`) || url === baseUrl ? url : `${baseUrl}${url}`;
   }
+
+  const esAuthPublica =
+    url.includes('/auth/') &&
+    !RUTAS_AUTH_PROTEGIDAS.some((ruta) => url.includes(ruta));
 
   const clonReq = req.clone({
     url,
-    ...(accessToken && !url.includes('/auth/')
-      ? {
-          setHeaders: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
+    ...(accessToken && !esAuthPublica
+      ? { setHeaders: { Authorization: `Bearer ${accessToken}` } }
       : {}),
   });
 
