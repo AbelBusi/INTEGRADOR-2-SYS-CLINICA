@@ -11,6 +11,7 @@ public interface IJwtServicio {
     String TIPO_ACCESO = "acceso";
     String TIPO_REFRESH = "refresh";
     String TIPO_SELECCION = "seleccion";
+    String TIPO_MFA = "mfa";
 
     String extraerUsuario(String token);
 
@@ -19,6 +20,9 @@ public interface IJwtServicio {
     String generarTokenRefrescado(Usuario usuario, Rol rol);
 
     String generarTokenSeleccion(Usuario usuario);
+
+    /** Token temporal (5 min, sin roles ni permisos) tras validar la contraseña cuando falta el segundo factor. */
+    String generarTokenMfa(Usuario usuario);
 
     String extraerTipo(String token);
 
@@ -29,5 +33,4 @@ public interface IJwtServicio {
     boolean tokenExpirado(String token);
 
     List<String> extraerPermisos(String token);
-
 }

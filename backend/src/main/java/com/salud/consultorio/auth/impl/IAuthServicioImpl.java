@@ -7,6 +7,9 @@ import com.salud.consultorio.auth.dto.LoginResponse;
 import com.salud.consultorio.auth.dto.PerfilDTO;
 import com.salud.consultorio.auth.dto.SeleccionarRolRequest;
 import com.salud.consultorio.auth.dto.TokenResponse;
+import com.salud.consultorio.auth.dto.VerificarMfaRequest;
+import com.salud.consultorio.auth.exception.MfaException;
+import com.salud.consultorio.auth.service.IMfaServicio;
 import com.salud.consultorio.auth.exception.UsuarioInactivoException;
 import com.salud.consultorio.auth.service.IAuthServicio;
 import com.salud.consultorio.auth.service.IJwtServicio;
@@ -55,6 +58,8 @@ public class IAuthServicioImpl implements IAuthServicio {
             "La selección de perfil expiró. Inicia sesión nuevamente.";
     private static final String MENSAJE_PERFIL_NO_DISPONIBLE =
             "El perfil seleccionado no está disponible para tu cuenta";
+    private static final String MENSAJE_MFA_EXPIRADA =
+            "La verificación expiró. Inicia sesión nuevamente.";
     private static final Set<String> PARTICULAS =
             Set.of("de", "del", "la", "las", "los", "san", "santa", "y");
     private static final int INTENTOS_POR_LONGITUD = 15;
@@ -77,6 +82,7 @@ public class IAuthServicioImpl implements IAuthServicio {
     private final CorreoServicio correoServicio;
     private final IUsuarioRolRepositorio usuarioRolRepositorio;
     private final IUsuarioRolReglasServicio usuarioRolReglasServicio;
+    private final IMfaServicio mfaServicio;
 
     @Transactional
     @Override
@@ -171,6 +177,44 @@ public class IAuthServicioImpl implements IAuthServicio {
         if (existente == null) {
             throw new UsernameNotFoundException("No existe el usuario");
         }
+
+        // Segundo factor: antes de cualquier sesión o selección de perfil.
+        if (mfaServicio.estaHabilitado(existente.getId())) {
+            return LoginResponse.conMfa(jwtServicio.generarTokenMfa(existente));
+        }
+
+        return continuarLogin(existente);
+    }
+
+    @Transactional(noRollbackFor = MfaException.class)
+    @Override
+    public LoginResponse verificarMfa(VerificarMfaRequest request) {
+
+        String nombreUsuario;
+
+        try {
+            if (!IJwtServicio.TIPO_MFA.equals(jwtServicio.extraerTipo(request.tokenMfa()))) {
+                throw new BadCredentialsException(MENSAJE_MFA_EXPIRADA);
+            }
+            nombreUsuario = jwtServicio.extraerUsuario(request.tokenMfa());
+        } catch (JwtException e) {
+            throw new BadCredentialsException(MENSAJE_MFA_EXPIRADA);
+        }
+
+        Usuario usuario = usuarioRepositorio.findByUsuario(nombreUsuario)
+                .orElseThrow(() -> new BadCredentialsException(MENSAJE_MFA_EXPIRADA));
+
+        if (!esActivo(usuario)) {
+            throw new UsuarioInactivoException(MENSAJE_INACTIVO);
+        }
+
+        mfaServicio.verificarLogin(usuario, request.codigo(), request.recuperacion());
+
+        return continuarLogin(usuario);
+    }
+
+    /** Flujo original posterior a la validación de credenciales: sesión directa o selección de perfil. */
+    private LoginResponse continuarLogin(Usuario existente) {
 
         List<Rol> perfiles = rolesVigentes(existente.getUsuario());
 

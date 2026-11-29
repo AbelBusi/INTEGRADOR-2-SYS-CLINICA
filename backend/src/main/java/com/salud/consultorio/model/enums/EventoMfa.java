@@ -1,0 +1,12 @@
+package com.salud.consultorio.model.enums;
+
+public enum EventoMfa {
+    CONFIGURACION_INICIADA,
+    ACTIVADO,
+    DESACTIVADO,
+    LOGIN_VERIFICADO,
+    CODIGO_INVALIDO,
+    BLOQUEO_TEMPORAL,
+    CODIGO_RECUPERACION_USADO,
+    CODIGOS_REGENERADOS
+}
