@@ -32,6 +32,7 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       MAIL_USERNAME: ${MAIL_USERNAME}
       MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MFA_CIFRADO_CLAVE: ${MFA_CIFRADO_CLAVE}
       TEXTBEE_API_KEY: ${TEXTBEE_API_KEY}
     depends_on:
       - mariadb
