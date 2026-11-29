@@ -11,6 +11,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { ahoraPeru } from '../../../../../core/utils/fecha.util';
 
 import {
   CargoResumen,
@@ -118,7 +119,7 @@ interface CeldaMes {
 export class AgendaHorariosComponent implements OnInit {
   readonly ALTURA = ALTURA_HORA;
   readonly dias = DIAS_SEMANA;
-  readonly hoy = new Date();
+  readonly hoy = ahoraPeru();
   readonly hoyISO = aISO(this.hoy);
 
   private readonly destroyRef = inject(DestroyRef);
@@ -143,7 +144,7 @@ export class AgendaHorariosComponent implements OnInit {
 
   esMovil = signal(false);
   vista = signal<VistaCalendario>('semana');
-  fechaRef = signal(new Date());
+  fechaRef = signal(ahoraPeru());
 
   modalCrear = signal(false);
   empleadoVer = signal<EmpleadoAgenda | null>(null);
@@ -293,7 +294,7 @@ export class AgendaHorariosComponent implements OnInit {
   alturaTotal = computed(() => this.horas().length * ALTURA_HORA);
 
   lineaAhora = computed(() => {
-    const ahora = new Date();
+    const ahora = ahoraPeru();
     const minutos = ahora.getHours() * 60 + ahora.getMinutes();
     const desde = this.horaDesde() * 60;
     const hasta = this.horaHasta() * 60;
@@ -534,7 +535,7 @@ export class AgendaHorariosComponent implements OnInit {
   }
 
   irAHoy(): void {
-    this.fechaRef.set(new Date());
+    this.fechaRef.set(ahoraPeru());
     this.programarScroll();
   }
 

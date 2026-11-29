@@ -2,6 +2,8 @@ import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef } fro
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CargoResumen, HorarioCrearDTO, MedicoAgenda } from '../../interface/horario.interface';
+import { hoyPeru } from '../../../../../core/utils/fecha.util';
+
 import {
   DIAS_SEMANA,
   aFechaISO,
@@ -43,15 +45,14 @@ export class CrearHorarioModalComponent implements OnInit {
   @Output() onHorarioCreado = new EventEmitter<void>();
 
   private medicos: MedicoAgenda[] = [];
-  fechaMinima = aISO(new Date());
+  fechaMinima = hoyPeru();
   cargos: CargoResumen[] = [];
   empleados: MedicoAgenda[] = [];
   idCargo: number | null = null;
   idEmpleado: number | null = null;
 
-  fechaInicio = aISO(new Date());
-  fechaFin = fechaFinPorMeses(aISO(new Date()), 1);
-
+  fechaInicio = hoyPeru();
+  fechaFin = fechaFinPorMeses(hoyPeru(), 1);
   dias: DiaFormulario[] = DIAS_SEMANA.map((dia) => ({
     numero: dia.numero,
     nombre: dia.largo,

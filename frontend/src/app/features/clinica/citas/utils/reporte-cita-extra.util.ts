@@ -1,4 +1,6 @@
 import { fechaHoraTexto } from '../../../../shared/documentos-clinicos/utils/documento-clinico.util';
+import { hoyPeru } from '../../../../core/utils/fecha.util';
+
 import { CitaFila, infoEstado } from '../interface/cita.interface';
 import {
   ClaveReporte,
@@ -622,16 +624,39 @@ export function tarjetasPendientes(filas: FilaPendienteReporte[]): TarjetaReport
   const urgentes = filas.filter((fila) => fila.urgente).length;
 
   return [
-    { clave: 'total', texto: 'Sin regularizar', valor: filas.length, detalle: 'Citas vencidas', color: COLOR_SIN_REGULARIZAR },
-    { clave: 'medicos', texto: 'Médicos con pendientes', valor: medicos, detalle: 'Con al menos una cita', color: '#58595B' },
-    { clave: 'antigua', texto: 'Más antigua', valor: masAntigua, detalle: 'Días de atraso', color: '#262626' },
-    { clave: 'urgentes', texto: 'Plazo por vencer', valor: urgentes, detalle: 'En menos de 24 h', color: '#D9182A' },
+    {
+      clave: 'total',
+      texto: 'Sin regularizar',
+      valor: filas.length,
+      detalle: 'Citas vencidas',
+      color: COLOR_SIN_REGULARIZAR,
+    },
+    {
+      clave: 'medicos',
+      texto: 'Médicos con pendientes',
+      valor: medicos,
+      detalle: 'Con al menos una cita',
+      color: '#58595B',
+    },
+    {
+      clave: 'antigua',
+      texto: 'Más antigua',
+      valor: masAntigua,
+      detalle: 'Días de atraso',
+      color: '#262626',
+    },
+    {
+      clave: 'urgentes',
+      texto: 'Plazo por vencer',
+      valor: urgentes,
+      detalle: 'En menos de 24 h',
+      color: '#D9182A',
+    },
   ];
 }
 
 export function documentoPendientes(filas: FilaPendienteReporte[], medico: string): DocumentoReporte {
-  const hoy = isoLocal(new Date());
-
+  const hoy = hoyPeru();
   return {
     titulo: 'Citas pendientes de regularización',
     archivo: 'reporte-pendientes',

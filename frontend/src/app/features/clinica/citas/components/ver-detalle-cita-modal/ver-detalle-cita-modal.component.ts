@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catchError, forkJoin, map, of } from 'rxjs';
+import { ahoraPeru } from '../../../../../core/utils/fecha.util';
 
 import {
   CitaFila,
@@ -45,7 +46,7 @@ export class VerDetalleCitaModalComponent implements OnChanges {
   paciente = signal<PacienteInfo | null>(null);
   medico = signal<MedicoInfo | null>(null);
   registradoPor = signal<UsuarioRegistro | null>(null);
-  emitido = signal(new Date());
+  emitido = signal(ahoraPeru());
 
   cargandoExtras = signal(false);
   verTicket = signal(false);
@@ -131,12 +132,12 @@ export class VerDetalleCitaModalComponent implements OnChanges {
   }
 
   abrirTicket(): void {
-    this.emitido.set(new Date());
+    this.emitido.set(ahoraPeru());
     this.verTicket.set(true);
   }
 
   abrirPdf(): void {
-    this.emitido.set(new Date());
+    this.emitido.set(ahoraPeru());
     this.verPdf.set(true);
   }
 

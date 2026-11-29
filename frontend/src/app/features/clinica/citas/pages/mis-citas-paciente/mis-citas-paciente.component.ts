@@ -1,8 +1,9 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { hoyPeru } from '../../../../../core/utils/fecha.util';
 
-import { aISO, formatearFechaCorta, normalizar } from '../../../horarios/utils/calendario.util';
+import { formatearFechaCorta, normalizar } from '../../../horarios/utils/calendario.util';
 import { CitaFila, OPCIONES_ESTADO, infoEstado } from '../../interface/cita.interface';
 import { normalizarCita } from '../../utils/disponibilidad.util';
 import { CitaService } from '../../services/cita.service';
@@ -25,7 +26,7 @@ import { HistorialCitaModalComponent } from '../../components/historial-cita-mod
   templateUrl: './mis-citas-paciente.component.html',
 })
 export class MisCitasPacienteComponent implements OnInit {
-  readonly hoyISO = aISO(new Date());
+  readonly hoyISO = hoyPeru();
   readonly opcionesEstado = OPCIONES_ESTADO;
 
   citas = signal<CitaFila[]>([]);

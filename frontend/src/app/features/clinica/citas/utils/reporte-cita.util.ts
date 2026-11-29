@@ -1,4 +1,6 @@
 import { CitaFila, infoEstado } from '../interface/cita.interface';
+import { aFechaIso, ahoraPeru } from '../../../../core/utils/fecha.util';
+
 import {
   ClaveEstadoReporte,
   ConteoEstados,
@@ -49,9 +51,8 @@ function partes(iso: string): [number, number, number] {
   return [anio, mes, dia];
 }
 
-export function isoLocal(fecha: Date): string {
-  return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
-}
+export const isoLocal = aFechaIso;
+
 
 export function fechaIsoTexto(iso: string): string {
   if (!iso) {
@@ -104,7 +105,7 @@ function acumular(conteo: ConteoEstados, estado: number): void {
 
 export function rangoFechas(
   rango: RangoRapido,
-  base: Date = new Date(),
+  base: Date = ahoraPeru(),
 ): { desde: string; hasta: string } {
   const anio = base.getFullYear();
   const mes = base.getMonth();

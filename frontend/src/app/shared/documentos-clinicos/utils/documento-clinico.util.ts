@@ -1,5 +1,7 @@
 import { AtencionClinica } from '../../../features/clinica/citas/interface/atencion-clinica.interface';
 import { CitaFila, MedicoInfo, PacienteInfo } from '../../../features/clinica/citas/interface/cita.interface';
+import { ahoraPeru } from '../../../core/utils/fecha.util';
+
 import {
   ContextoClinico,
   DatosMedico,
@@ -125,8 +127,7 @@ export function construirContexto(
   paciente: PacienteInfo | null,
   medico: MedicoInfo | null,
 ): ContextoClinico {
-  const emitidoEn = new Date();
-
+  const emitidoEn = ahoraPeru();
   const datosPaciente: DatosPaciente = {
     nombreCompleto: paciente ? `${paciente.nombre} ${paciente.apellidos}`.trim() : cita.paciente,
     tipoDocumento: paciente?.codigoTipoDocumento ?? '',

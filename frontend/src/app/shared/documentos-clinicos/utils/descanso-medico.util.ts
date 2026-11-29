@@ -1,12 +1,11 @@
+import { hoyPeru } from '../../../core/utils/fecha.util';
+
 const pad = (n: number): string => String(n).padStart(2, '0');
 
 export const LIMITE_DIAS_DESCANSO = 30;
 export const MINUTOS_PARA_CANCELAR = 20;
 
-export function hoyIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
+export const hoyIso = hoyPeru;
 
 /** Días del periodo contando inicio y fin (del 1 al 3 = 3 días). */
 export function calcularDias(inicio: string, fin: string): number | null {

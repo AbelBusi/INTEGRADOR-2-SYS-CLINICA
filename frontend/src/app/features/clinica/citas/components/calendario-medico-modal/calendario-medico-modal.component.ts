@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { switchMap } from 'rxjs';
+import { ahoraPeru } from '../../../../../core/utils/fecha.util';
 
 import {
   ALTURA_HORA,
@@ -46,14 +47,14 @@ export class CalendarioMedicoModalComponent extends ReporteCitaBase implements O
   readonly nombresDia = DIAS_SEMANA;
   readonly plantilla = `${ANCHO_GUTTER}px repeat(7, minmax(${ANCHO_COLUMNA}px, 1fr))`;
   readonly anchoMinimo = ANCHO_GUTTER + 7 * ANCHO_COLUMNA;
-  readonly hoy = new Date();
+  readonly hoy = ahoraPeru();
   readonly series = SERIES_ESTADO.filter((serie) => serie.estado === 1 || serie.estado === 3);
 
   tramos = signal<TramoMedico[]>([]);
   cargandoHorario = signal(true);
   errorHorario = signal<string | null>(null);
   vista = signal<VistaMedico>('semana');
-  fechaRef = signal(new Date());
+  fechaRef = signal(ahoraPeru());
 
   medico = computed(() => this.fuente()[0]?.medico ?? 'Médico');
   mapaCitas = computed(() => citasPorFecha(this.fuente()));
@@ -196,7 +197,7 @@ export class CalendarioMedicoModalComponent extends ReporteCitaBase implements O
   }
 
   irAHoy(): void {
-    this.fechaRef.set(new Date());
+    this.fechaRef.set(ahoraPeru());
   }
 
   irASemana(fecha: Date): void {

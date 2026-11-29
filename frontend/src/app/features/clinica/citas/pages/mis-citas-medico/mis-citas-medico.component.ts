@@ -1,8 +1,9 @@
 import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ahoraPeru, hoyPeru } from '../../../../../core/utils/fecha.util';
 
-import { aISO, formatearFechaCorta, normalizar } from '../../../horarios/utils/calendario.util';
+import { formatearFechaCorta, normalizar } from '../../../horarios/utils/calendario.util';
 import { CitaFila, OPCIONES_ESTADO, infoEstado } from '../../interface/cita.interface';
 import { normalizarCita } from '../../utils/disponibilidad.util';
 import { CitaService } from '../../services/cita.service';
@@ -39,7 +40,7 @@ import {
   templateUrl: './mis-citas-medico.component.html',
 })
 export class MisCitasMedicoComponent implements OnInit, OnDestroy {
-  readonly hoyISO = aISO(new Date());
+  readonly hoyISO = hoyPeru();
   readonly opcionesEstado = OPCIONES_ESTADO;
 
   citas = signal<CitaFila[]>([]);
@@ -68,7 +69,7 @@ export class MisCitasMedicoComponent implements OnInit, OnDestroy {
   soloPendientes = signal(false);
   citaRegularizar = signal<CitaFila | null>(null);
   citaAtencionClinica = signal<{ cita: CitaFila; justificacion: string | null } | null>(null);
-  ahora = signal(new Date());
+  ahora = signal(ahoraPeru());
   private temporizador: ReturnType<typeof setInterval> | null = null;
   totalPendientes = computed(() => this.citas().filter((c) => this.estaPendiente(c)).length);
 
@@ -200,8 +201,7 @@ export class MisCitasMedicoComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.cargar(false);
-    this.temporizador = setInterval(() => this.ahora.set(new Date()), 30000);
-  }
+    this.temporizador = setInterval(() => this.ahora.set(ahoraPeru()), 30000);  }
 
   ngOnDestroy(): void {
     if (this.temporizador !== null) {

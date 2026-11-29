@@ -5,6 +5,7 @@ import { DoctorDetalle } from '../../interface/doctor.interface';
 import { DoctorService } from '../../services/doctor.service';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { EspecialidadService } from '../../../especialidad/services/especialidad.service';
+import { hoyPeru } from '../../../../../core/utils/fecha.util';
 
 @Component({
   selector: 'app-editar-doctor-modal',
@@ -48,13 +49,7 @@ export class EditarDoctorModalComponent implements OnInit {
   generos = ['Masculino', 'Femenino', 'Otro'];
   especialidades: any[] = [];
 
-  fechaMaxima = computed(() => {
-    const hoy = new Date();
-    const anio = hoy.getFullYear();
-    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-    const dia = String(hoy.getDate()).padStart(2, '0');
-    return `${anio}-${mes}-${dia}`;
-  });
+  fechaMaxima = computed(() => hoyPeru());
 
   initials = computed(() => {
     const f = this.form();
@@ -130,7 +125,6 @@ export class EditarDoctorModalComponent implements OnInit {
     );
     return especialidad ? especialidad.idEspecialidad : null;
   }
-
 
   handleClose(): void {
     this.close.emit();

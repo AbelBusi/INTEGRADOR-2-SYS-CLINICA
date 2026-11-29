@@ -2,8 +2,9 @@ import { Component, OnInit, computed, signal, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
+import { ahoraPeru, hoyPeru } from '../../../../../core/utils/fecha.util';
 
-import { aISO, formatearFechaCorta, normalizar } from '../../../horarios/utils/calendario.util';
+import { formatearFechaCorta, normalizar } from '../../../horarios/utils/calendario.util';
 import { Cita, CitaFila, OPCIONES_ESTADO, infoEstado } from '../../interface/cita.interface';
 import { normalizarCita } from '../../utils/disponibilidad.util';
 import { CitaService } from '../../services/cita.service';
@@ -48,7 +49,7 @@ type PaginaFiltrada = Omit<PaginaCitas, 'contenido'> & { contenido: CitaFila[] }
   templateUrl: './lista-cita.component.html',
 })
 export class ListaCitaComponent implements OnInit, OnDestroy {
-  readonly hoyISO = aISO(new Date());
+  readonly hoyISO = hoyPeru();
   private latido: ReturnType<typeof setInterval> | null = null;
 
   readonly opcionesEstado = OPCIONES_ESTADO;
@@ -105,7 +106,7 @@ export class ListaCitaComponent implements OnInit, OnDestroy {
   }
 
   puedeEditar(cita: CitaFila): boolean {
-    return !cita.inicioAtencion && new Date() < new Date(`${cita.fecha}T${cita.inicio}`);
+    return !cita.inicioAtencion && ahoraPeru() < new Date(`${cita.fecha}T${cita.inicio}`);
   }
 
   puedeEliminar(cita: CitaFila): boolean {

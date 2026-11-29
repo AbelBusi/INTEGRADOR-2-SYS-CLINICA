@@ -1,4 +1,6 @@
 import { FechaApi } from '../../horarios/interface/horario.interface';
+import { ahoraPeru } from '../../../../core/utils/fecha.util';
+
 import {
   aFechaISO,
   aMinutos,
@@ -47,8 +49,7 @@ export function edadDesde(nacimiento: FechaApi | null | undefined): string {
   }
 
   const nacido = fechaDesdeISO(aFechaISO(nacimiento));
-  const hoy = new Date();
-
+  const hoy = ahoraPeru();
   let anios = hoy.getFullYear() - nacido.getFullYear();
   const sinCumplir =
     hoy.getMonth() < nacido.getMonth() ||

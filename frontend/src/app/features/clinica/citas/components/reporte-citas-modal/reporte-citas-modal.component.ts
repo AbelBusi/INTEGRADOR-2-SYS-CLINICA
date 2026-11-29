@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ahoraPeru, hoyPeru } from '../../../../../core/utils/fecha.util';
 
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ESTABLECIMIENTO } from '../../../../../shared/documentos-clinicos/constants/documento-clinico.constants';
@@ -126,7 +127,7 @@ export class ReporteCitasModalComponent {
 
     try {
       const reporte = this.reporte();
-      const nombre = `reporte-citas_${isoLocal(new Date())}`;
+      const nombre = `reporte-citas_${hoyPeru()}`;
 
       if (this.formato() === 'csv') {
         descargarBlob(generarCsvReporteCitas(reporte), `${nombre}.csv`);
@@ -136,7 +137,7 @@ export class ReporteCitasModalComponent {
           reporte,
           { graficos: this.incluirGraficos(), detalle: this.incluirDetalle() },
           logo,
-          new Date(),
+          ahoraPeru(),
         );
 
         descargarBlob(blob, `${nombre}.pdf`);

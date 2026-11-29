@@ -1,4 +1,5 @@
 import { HorarioDia } from '../../horarios/interface/horario.interface';
+import { ahoraPeru } from '../../../../core/utils/fecha.util';
 import {
   MESES,
   aFechaISO,
@@ -30,7 +31,7 @@ export function minutosAHHmm(minutos: number): string {
 }
 
 export function minutosAhora(): number {
-  const ahora = new Date();
+  const ahora = ahoraPeru();
   return ahora.getHours() * 60 + ahora.getMinutes();
 }
 

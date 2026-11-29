@@ -23,6 +23,7 @@ import {
 } from '../../interface/paciente.interface';
 import { PacienteService } from '../../services/paciente.service';
 import { ToastService } from '../../../../../core/services/toast.service';
+import { hoyPeru } from '../../../../../core/utils/fecha.util';
 
 @Component({
   selector: 'app-editar-paciente-modal',

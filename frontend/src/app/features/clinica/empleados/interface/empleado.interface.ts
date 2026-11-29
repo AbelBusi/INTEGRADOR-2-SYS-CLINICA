@@ -1,3 +1,5 @@
+import { ahoraPeru } from '../../../../core/utils/fecha.util';
+
 export interface MensajeResponse<T> {
   mensaje: string;
   object: T;
@@ -156,8 +158,7 @@ export const NACIONALIDADES = [
 ];
 
 export function fechaMaximaNacimiento(): string {
-  const fecha = new Date();
-
+  const fecha = ahoraPeru();
   fecha.setFullYear(fecha.getFullYear() - 18);
 
   const mes = String(fecha.getMonth() + 1).padStart(2, '0');

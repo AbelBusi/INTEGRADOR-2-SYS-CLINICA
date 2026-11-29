@@ -1,3 +1,5 @@
+import { ahoraPeru } from '../../../../core/utils/fecha.util';
+
 export interface MensajeResponse<T> {
   mensaje: string;
   object: T;
@@ -133,7 +135,7 @@ export function esperar(ms: number): Promise<void> {
 }
 
 export function fechaMaximaNacimiento(): string {
-  const ayer = new Date();
+  const ayer = ahoraPeru();
   ayer.setDate(ayer.getDate() - 1);
   const mes = String(ayer.getMonth() + 1).padStart(2, '0');
   const dia = String(ayer.getDate()).padStart(2, '0');
