@@ -16,6 +16,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 @EnableWebSecurity
@@ -32,25 +33,17 @@ public class SecurityFilterConfig {
         http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth-> auth
-                        .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
-                        .requestMatchers("/api/v1/auth/**").permitAll()
-                        .requestMatchers("/api/v1/auth/roles/**").permitAll()
-                        .requestMatchers("/api/v1/pacientes/**").permitAll()
-                        .requestMatchers("/api/v1/tipo-documentos/**").permitAll()
-                        .requestMatchers("/api/v1/especialidades/**").authenticated()
-                        .requestMatchers("/api/v1/autorizaciones/**").permitAll()
-                        .requestMatchers("/api/v1/empleados/**").permitAll()
-                        .requestMatchers("/api/v1/usuarios/**").permitAll()
-                        .requestMatchers("/api/v1/horarios/**").authenticated()
-                        .requestMatchers("/api/v1/medicos/**").permitAll()
-                        .requestMatchers("/api/v1/auth/cambiar-clave").authenticated()
-                        .requestMatchers("/api/v1/cargos/**").authenticated()
-                        .requestMatchers("/uploads/**").permitAll()
-                        .requestMatchers("/api/v1/publico/**").permitAll()
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .anyRequest().authenticated()
-                ).sessionManagement( session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+.authorizeHttpRequests(auth -> auth
+        .requestMatchers(
+                "/api/v1/auth/cambiar-clave",
+                "/api/v1/auth/roles/**").authenticated()
+        .requestMatchers("/api/v1/auth/**").permitAll()
+        .requestMatchers("/api/v1/publico/**").permitAll()
+        .requestMatchers(HttpMethod.GET, "/api/v1/tipo-documentos/**").permitAll()
+        .requestMatchers("/uploads/**").permitAll()
+        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+        .anyRequest().authenticated()
+).sessionManagement( session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .logout( logout ->
