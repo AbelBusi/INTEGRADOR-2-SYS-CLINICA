@@ -22,6 +22,7 @@ public class CorsConfigure {
                                 "http://localhost:5175",
                                 "http://localhost:5176",
                                 "http://localhost:5177",
+                                "https://vm-hospital-olaya.tail16cf8e.ts.net",
                                 "https://fluorometric-mona-yokelish.ngrok-free.dev"
                         )
                         .allowedMethods("*")
