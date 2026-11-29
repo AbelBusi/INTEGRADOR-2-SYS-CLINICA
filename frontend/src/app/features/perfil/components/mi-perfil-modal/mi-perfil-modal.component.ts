@@ -21,10 +21,11 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../auth/services/auth.service';
 import { PerfilService } from '../../services/perfil.service';
 import { Perfil } from '../../models/perfil.models';
+import { MfaSeguridadComponent } from '../../../auth/components/mfa-seguridad/mfa-seguridad.component';
 
 type TipoMensaje = 'ok' | 'error';
 type PasoCorreo = 'cerrado' | 'nuevo' | 'codigo';
-type Pestana = 'datos' | 'contacto' | 'clave';
+type Pestana = 'datos' | 'contacto' | 'clave' | 'seguridad';
 
 interface Mensaje {
   tipo: TipoMensaje;
@@ -40,7 +41,7 @@ function clavesIguales(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-mi-perfil-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, MfaSeguridadComponent],
   templateUrl: './mi-perfil-modal.component.html',
 })
 export class MiPerfilModalComponent implements OnInit, OnDestroy {
@@ -52,6 +53,9 @@ export class MiPerfilModalComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
 
   pestana = signal<Pestana>('datos');
+
+  /** El modal de verificación en dos pasos está abierto: no se cierra el perfil por debajo. */
+  mfaAbierto = signal(false);
 
   perfil = signal<Perfil | null>(null);
   cargando = signal(true);
@@ -137,7 +141,7 @@ export class MiPerfilModalComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   cerrar(): void {
-    if (this.guardandoClave()) return;
+    if (this.guardandoClave() || this.mfaAbierto()) return;
     this.onClose.emit();
   }
 
@@ -280,7 +284,10 @@ export class MiPerfilModalComponent implements OnInit, OnDestroy {
 
   cerrarDesdeFondo(): void {
     const hayCambios =
-      this.formContacto.dirty || this.formClave.dirty || this.pasoCorreo() !== 'cerrado';
+      this.formContacto.dirty ||
+      this.formClave.dirty ||
+      this.pasoCorreo() !== 'cerrado' ||
+      this.mfaAbierto();
 
     if (hayCambios) return;
 

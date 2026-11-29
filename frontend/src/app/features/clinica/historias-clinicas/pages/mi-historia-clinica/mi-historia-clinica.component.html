@@ -1,0 +1,144 @@
+<div class="space-y-8">
+
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-gray-900">Mi historia clínica</h1>
+      <p class="mt-0.5 text-sm text-gray-500">
+        Elige lo que quieres revisar. Tu historia la registra el personal médico; aquí solo puedes consultarla.
+      </p>
+    </div>
+
+    @if (historia()) {
+      <button
+        type="button"
+        (click)="generarPdf()"
+        [disabled]="generandoPdf() || cargandoAtenciones()"
+        [attr.title]="cargandoAtenciones() ? 'Esperando las atenciones médicas...' : 'Descargar mi historia clínica en PDF'"
+        class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#D9182A] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#B81424] disabled:opacity-50">
+        <span class="material-icons text-[20px]">picture_as_pdf</span>
+        {{ generandoPdf() ? 'Generando...' : 'Descargar PDF' }}
+      </button>
+    }
+  </div>
+
+  @if (cargando()) {
+
+    <div class="flex items-center justify-center gap-3 rounded-lg border border-gray-200 bg-white py-20 text-sm text-gray-500">
+      <span class="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-[#58595B]"></span>
+      Cargando tu historia clínica...
+    </div>
+
+  } @else if (error(); as mensaje) {
+
+    <div class="flex items-start gap-3 rounded-lg border border-[#D9182A]/30 bg-[#D9182A]/5 px-4 py-3">
+      <span class="material-icons text-[20px] text-[#D9182A]">error_outline</span>
+      <p class="flex-1 text-sm font-semibold text-[#D9182A]">{{ mensaje }}</p>
+      <button
+        type="button"
+        (click)="cargarHistoria()"
+        class="rounded-md border border-gray-300 bg-white px-3 py-1 text-xs font-semibold text-gray-700 transition-colors hover:border-[#58595B] hover:bg-gray-50">
+        Reintentar
+      </button>
+    </div>
+
+  } @else if (sinHistoria()) {
+
+    <div class="flex flex-col items-center rounded-lg border border-gray-200 bg-white px-6 py-16 text-center">
+      <div class="flex h-12 w-12 items-center justify-center rounded-md bg-gray-100">
+        <span class="material-icons text-[26px] text-[#58595B]">folder_off</span>
+      </div>
+      <h2 class="mt-4 text-base font-bold text-gray-900">Aún no tienes una historia clínica</h2>
+      <p class="mt-1 max-w-md text-sm text-gray-500">
+        Tu historia clínica será creada por el personal médico durante tu atención.
+      </p>
+    </div>
+
+  } @else if (historia(); as hc) {
+
+    <app-hc-panel-caratula [historia]="hc"></app-hc-panel-caratula>
+
+    @if (errorAtenciones()) {
+      <div class="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3">
+        <span class="material-icons text-[20px] text-amber-700">info</span>
+        <p class="flex-1 text-sm font-semibold text-amber-800">{{ errorAtenciones() }}</p>
+        <button
+          type="button"
+          (click)="cargarAtenciones()"
+          class="rounded-md border border-gray-300 bg-white px-3 py-1 text-xs font-semibold text-gray-700 hover:border-[#58595B] hover:bg-gray-50">
+          Reintentar
+        </button>
+      </div>
+    }
+
+    <div class="space-y-8">
+      @for (g of grupos; track g.id) {
+        <section>
+
+          <div class="mb-4 border-b border-gray-200 pb-2">
+            <h2 class="text-sm font-bold text-gray-900">{{ g.titulo }}</h2>
+            <p class="text-xs text-gray-500">{{ g.descripcion }}</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            @for (t of tarjetasDe(hc, g.id); track t.id) {
+              <button
+                type="button"
+                (click)="abrir(t.id)"
+                class="group flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white text-left transition-colors hover:border-[#58595B] focus:outline-none focus-visible:border-[#58595B]">
+
+                <div class="flex items-start gap-4 px-6 pt-6">
+                  <div
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md"
+                    [ngClass]="t.alerta ? 'bg-[#D9182A]/10 text-[#D9182A]' : 'bg-gray-100 text-[#58595B]'">
+                    <span class="material-icons text-[24px]">{{ t.icono }}</span>
+                  </div>
+
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-base font-bold leading-snug text-gray-900">{{ t.titulo }}</h3>
+                    <p class="mt-1 text-sm text-gray-600">{{ t.pregunta }}</p>
+                  </div>
+                </div>
+
+                <div class="px-6 pb-5 pt-5">
+                  @if (t.cifra) {
+                    <p class="flex items-baseline gap-2">
+                      <span class="text-3xl font-bold leading-none" [ngClass]="t.alerta ? 'text-[#D9182A]' : 'text-gray-900'">
+                        {{ t.cifra }}
+                      </span>
+                      <span class="text-sm text-gray-500">{{ t.unidad }}</span>
+                    </p>
+                  } @else {
+                    <p class="text-sm text-gray-600">{{ t.detalle }}</p>
+                  }
+                </div>
+
+                <div class="mt-auto flex items-center justify-between border-t border-gray-200 bg-gray-50 px-6 py-3">
+                  <span class="text-xs text-gray-500">{{ t.cifra ? t.detalle : 'Historial de modificaciones' }}</span>
+                  <span class="inline-flex items-center gap-0.5 text-xs font-semibold text-[#D9182A]">
+                    Ver detalle
+                    <span class="material-icons text-[16px] transition-transform group-hover:translate-x-0.5">chevron_right</span>
+                  </span>
+                </div>
+              </button>
+            }
+          </div>
+
+        </section>
+      }
+    </div>
+
+    @if (seccionAbierta(); as seccion) {
+      <app-hc-paciente-detalle-modal
+        [seccion]="seccion"
+        [historia]="hc"
+        [atenciones]="atenciones()"
+        [cargandoAtenciones]="cargandoAtenciones()"
+        [errorAtenciones]="errorAtenciones()"
+        (reintentar)="cargarAtenciones()"
+        (cerrar)="seccionAbierta.set(null)"
+      ></app-hc-paciente-detalle-modal>
+    }
+
+  }
+
+</div>

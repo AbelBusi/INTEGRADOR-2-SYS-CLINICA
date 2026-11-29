@@ -7,6 +7,7 @@ import {
   Perfil,
   SeleccionarRolSolicitud,
   TokenResponse,
+  VerificarMfaSolicitud,
 } from '../models/auth.models';
 
 export interface UsuarioRegistroDTO {
@@ -43,6 +44,19 @@ export class AuthService {
     return this.http
       .post<TokenResponse>('/auth/seleccionar-rol', cuerpo)
       .pipe(tap((tokens) => this.guardarTokens(tokens)));
+  }
+
+  /** Segundo factor del login: con el token temporal y el código TOTP (o de recuperación). */
+  verificarMfa(tokenMfa: string, codigo: string, recuperacion: boolean): Observable<LoginResponse> {
+    const cuerpo: VerificarMfaSolicitud = { tokenMfa, codigo, recuperacion };
+
+    return this.http.post<LoginResponse>('/auth/verificar-mfa', cuerpo).pipe(
+      tap((respuesta) => {
+        if (respuesta.sesion) {
+          this.guardarTokens(respuesta.sesion);
+        }
+      }),
+    );
   }
 
   getPerfiles(): Observable<Perfil[]> {

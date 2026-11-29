@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../auth/services/auth.service';
 import { PerfilService } from '../services/perfil.service';
 import { Perfil } from '../models/perfil.models';
+import { MfaSeguridadComponent } from '../../auth/components/mfa-seguridad/mfa-seguridad.component';
 
 type TipoMensaje = 'ok' | 'error';
 type PasoCorreo = 'cerrado' | 'nuevo' | 'codigo';
@@ -29,7 +30,7 @@ function clavesIguales(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-mi-perfil',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, MfaSeguridadComponent],
   templateUrl: './mi-perfil.component.html',
 })
 export class MiPerfilComponent implements OnInit {
@@ -251,8 +252,6 @@ export class MiPerfilComponent implements OnInit {
       direccion: perfil.direccion ?? '',
     });
   }
-
-
 
   private extraerMensaje(err: unknown, respaldo: string): string {
     const cuerpo = (err as { error?: unknown } | null)?.error;

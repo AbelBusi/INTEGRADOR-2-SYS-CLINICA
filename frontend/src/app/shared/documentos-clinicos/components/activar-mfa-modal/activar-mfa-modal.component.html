@@ -1,0 +1,47 @@
+<div class="fixed inset-0 z-[88] flex items-center justify-center bg-black/40 p-4" (click)="cerrar()">
+
+  <div
+    class="w-full max-w-lg overflow-hidden rounded-lg border border-gray-200 bg-white"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="activar-mfa-titulo"
+    (click)="$event.stopPropagation()">
+
+    <div class="flex items-center gap-3 border-b border-gray-200 px-5 py-4">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#58595B]">
+        <span class="material-icons text-[22px] text-white">phonelink_lock</span>
+      </div>
+      <div class="min-w-0">
+        <h2 id="activar-mfa-titulo" class="text-base font-bold text-gray-900">Activa la verificación en dos pasos</h2>
+        <p class="text-xs text-gray-500">Requisito para firmar descansos médicos</p>
+      </div>
+    </div>
+
+    <div class="space-y-4 px-5 py-4">
+      <div class="flex items-start gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3" role="alert">
+        <span class="material-icons text-[22px] text-amber-600">shield</span>
+        <div class="text-sm leading-5 text-gray-700">
+          <p class="font-semibold text-gray-900">Tu cuenta aún no tiene la verificación en dos pasos</p>
+          <p class="mt-1">
+            {{ mensaje }} El código de tu aplicación autenticadora confirma que eres tú quien firma el documento.
+          </p>
+        </div>
+      </div>
+
+      <app-mfa-seguridad
+        [embebido]="true"
+        (habilitadoCambio)="alCambiarHabilitado($event)"
+        (modalAbierto)="alCambiarModal($event)"
+      ></app-mfa-seguridad>
+    </div>
+
+    <div class="flex justify-end border-t border-gray-200 bg-[#fafafa] px-5 py-3">
+      <button
+        type="button"
+        (click)="cerrar()"
+        class="inline-flex h-10 items-center justify-center rounded-md border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 transition-colors hover:border-[#58595B] hover:bg-gray-50">
+        Ahora no
+      </button>
+    </div>
+  </div>
+</div>

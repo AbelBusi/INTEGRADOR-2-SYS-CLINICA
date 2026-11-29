@@ -138,6 +138,31 @@ export abstract class CitaFormularioBase {
 
   readonly modoEdicion = signal(false);
   readonly motivoSoloLectura = signal(false);
+
+  readonly bloqueadoPorDerivacion = computed(() => this.derivacion() !== null);
+
+  readonly motivoBloqueado = computed(
+    () => this.bloqueadoPorDerivacion() || this.motivoSoloLectura(),
+  );
+
+  readonly permiteCambiarDatos = computed(
+    () => !this.modoEdicion() && !this.bloqueadoPorDerivacion(),
+  );
+
+  readonly especialidadMostrada = computed(() => {
+    const derivacion = this.derivacion();
+
+    if (derivacion) {
+      return { nombre: derivacion.especialidadNombre, detalle: 'Definida por la derivación' };
+    }
+
+    const especialidad = this.especialidadSeleccionada();
+
+    return especialidad
+      ? { nombre: especialidad.nombre, detalle: `${especialidad.cantidadMedicos} médicos activos` }
+      : null;
+  });
+
   inicioAgenda = computed(() =>
     sumarDias(inicioSemana(this.hoy), this.paginaAgenda() * DIAS_POR_PAGINA),
   );
@@ -335,9 +360,9 @@ export abstract class CitaFormularioBase {
           termino.length < this.MIN_BUSQUEDA
             ? of(null)
             : this.citaService.buscarPacientes(termino).pipe(
-                map((response) => ({ ok: true, lista: response.object || [] })),
-                catchError(() => of({ ok: false, lista: [] as PacienteBusqueda[] })),
-              ),
+              map((response) => ({ ok: true, lista: response.object || [] })),
+              catchError(() => of({ ok: false, lista: [] as PacienteBusqueda[] })),
+            ),
         ),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -362,17 +387,17 @@ export abstract class CitaFormularioBase {
           termino.length < this.MIN_BUSQUEDA
             ? of(null)
             : this.citaService.buscarEspecialidades(termino).pipe(
-                map((response) => ({
-                  ok: true,
-                  lista: response.object || [],
-                })),
-                catchError(() =>
-                  of({
-                    ok: false,
-                    lista: [] as EspecialidadBusqueda[],
-                  }),
-                ),
+              map((response) => ({
+                ok: true,
+                lista: response.object || [],
+              })),
+              catchError(() =>
+                of({
+                  ok: false,
+                  lista: [] as EspecialidadBusqueda[],
+                }),
               ),
+            ),
         ),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -391,6 +416,7 @@ export abstract class CitaFormularioBase {
 
     this.cargarInicial();
   }
+
   hora(minutos: number): string {
     return minutosAHHmm(minutos);
   }
@@ -452,6 +478,10 @@ export abstract class CitaFormularioBase {
   }
 
   seleccionarEspecialidad(especialidad: EspecialidadBusqueda): void {
+    if (this.bloqueadoPorDerivacion()) {
+      return;
+    }
+
     this.especialidadSeleccionada.set(especialidad);
     this.textoBusquedaEspecialidad.set('');
     this.resultadosEspecialidad.set([]);
@@ -462,6 +492,10 @@ export abstract class CitaFormularioBase {
   }
 
   quitarEspecialidad(): void {
+    if (this.bloqueadoPorDerivacion()) {
+      return;
+    }
+
     this.especialidadSeleccionada.set(null);
     this.textoBusquedaEspecialidad.set('');
     this.resultadosEspecialidad.set([]);
@@ -489,18 +523,30 @@ export abstract class CitaFormularioBase {
   }
 
   seleccionarPaciente(paciente: PacienteBusqueda): void {
-    this.paciente.set(paciente);
-    this.textoBusqueda.set('');
-    this.resultados.set([]);
-    this.busquedaCompleta.set(false);
-    this.buscando.set(false);
+    if (this.bloqueadoPorDerivacion()) {
+      return;
+    }
+
+    this.asignarPaciente(paciente);
   }
 
   quitarPaciente(): void {
+    if (this.bloqueadoPorDerivacion()) {
+      return;
+    }
+
     this.paciente.set(null);
     this.textoBusqueda.set('');
     this.resultados.set([]);
     this.busquedaCompleta.set(false);
+  }
+
+  onMotivoInput(valor: string): void {
+    if (this.motivoBloqueado()) {
+      return;
+    }
+
+    this.motivo.set(valor);
   }
 
   abrirCrearPaciente(): void {
@@ -539,9 +585,10 @@ export abstract class CitaFormularioBase {
   }
 
   quitarDerivacion(): void {
-    this.derivacion.set(null);
+    this.derivacion.set(null); // primero: libera los bloqueos
     this.codigoDerivacion.set('');
     this.errorDerivacion.set(null);
+    this.cargandoNuevoPaciente.set(false);
     this.quitarPaciente();
     this.quitarEspecialidad();
     this.motivo.set('');
@@ -553,21 +600,37 @@ export abstract class CitaFormularioBase {
       return;
     }
 
+    // Limpia la selección manual antes de activar el bloqueo
+    this.quitarPaciente();
+    this.quitarEspecialidad();
+    this.crearPacienteAbierto.set(false);
+
     this.derivacion.set(derivacion);
     this.motivo.set(derivacion.motivo);
-    this.cargarEspecialidadSeleccionada(derivacion.idEspecialidad, derivacion.especialidadNombre);
     this.onEspecialidadChange(derivacion.idEspecialidad); // solo médicos de esa especialidad
-    this.cargarPacienteDerivado(derivacion.idPaciente);
+    this.cargarPacienteDerivado(derivacion);
   }
 
-  private cargarPacienteDerivado(idPaciente: number): void {
+  private asignarPaciente(paciente: PacienteBusqueda): void {
+    this.paciente.set(paciente);
+    this.textoBusqueda.set('');
+    this.resultados.set([]);
+    this.busquedaCompleta.set(false);
+    this.buscando.set(false);
+  }
+
+  private cargarPacienteDerivado(derivacion: DerivacionCita): void {
     this.cargandoNuevoPaciente.set(true);
 
-    this.citaService.obtenerPaciente(idPaciente).subscribe({
+    this.citaService.obtenerPaciente(derivacion.idPaciente).subscribe({
       next: (response) => {
+        if (this.derivacion() !== derivacion) {
+          return; // respuesta obsoleta
+        }
+
         const p = response.object;
 
-        this.seleccionarPaciente({
+        this.asignarPaciente({
           idPaciente: p.id,
           nombre: `${p.nombre} ${p.apellidos}`.trim(),
           tipoDocumento: p.codigoTipoDocumento,
@@ -577,9 +640,12 @@ export abstract class CitaFormularioBase {
         this.cargandoNuevoPaciente.set(false);
       },
       error: (error) => {
+        if (this.derivacion() !== derivacion) {
+          return;
+        }
+
         console.error(error);
         this.toastService.error('No se pudieron cargar los datos del paciente de la derivación.');
-        this.cargandoNuevoPaciente.set(false);
         this.quitarDerivacion();
       },
     });
@@ -590,6 +656,10 @@ export abstract class CitaFormularioBase {
 
     this.citaService.obtenerPaciente(creado.id).subscribe({
       next: (response) => {
+        if (this.bloqueadoPorDerivacion()) {
+          return;
+        }
+
         const p = response.object;
 
         this.seleccionarPaciente({
@@ -602,6 +672,10 @@ export abstract class CitaFormularioBase {
         this.cargandoNuevoPaciente.set(false);
       },
       error: (error) => {
+        if (this.bloqueadoPorDerivacion()) {
+          return;
+        }
+
         console.error(error);
         this.toastService.warning(
           'El paciente fue creado, pero no se pudo cargar. Búscalo por su documento.',
@@ -683,6 +757,7 @@ export abstract class CitaFormularioBase {
       error: (error) => console.error(error),
     });
   }
+
   protected cargarHorarios(idMedico: number, idEmpleadoConocido?: number): void {
     this.cargandoHorario.set(true);
 
@@ -690,13 +765,13 @@ export abstract class CitaFormularioBase {
       idEmpleadoConocido !== undefined
         ? of(idEmpleadoConocido)
         : this.citaService.obtenerMedico(idMedico).pipe(
-            tap((r) => {
-              if (this.idMedico() === idMedico) {
-                this.documentoMedico.set(r.object.numeroDocumento);
-              }
-            }),
-            map((r) => r.object.idEmpleado),
-          );
+          tap((r) => {
+            if (this.idMedico() === idMedico) {
+              this.documentoMedico.set(r.object.numeroDocumento);
+            }
+          }),
+          map((r) => r.object.idEmpleado),
+        );
 
     idEmpleado$.pipe(switchMap((id) => this.citaService.obtenerHorarios(id))).subscribe({
       next: (response) => {

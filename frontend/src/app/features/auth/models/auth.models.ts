@@ -19,9 +19,18 @@ export interface LoginResponse {
   requiere_seleccion_rol: boolean;
   token_seleccion?: string;
   perfiles?: Perfil[];
+  /** La cuenta tiene verificación en dos pasos: falta ingresar el código. */
+  requiere_mfa?: boolean;
+  token_mfa?: string;
 }
 
 export interface SeleccionarRolSolicitud {
   tokenSeleccion: string;
   idRol: number;
+}
+
+export interface VerificarMfaSolicitud {
+  tokenMfa: string;
+  codigo: string;
+  recuperacion: boolean;
 }
