@@ -32,15 +32,15 @@ public class IPersonaServicioImpl implements IPersonaServicio {
                 );
 
         if (existePersonaNumeroDocumento(dto.numeroDocumento())){
-            throw new IllegalArgumentException("Ya existe un empleado con este numero de documento.");
+            throw new IllegalArgumentException("Ya existe una persona con este numero de documento.");
         }
 
         if (existePersonaCorreo(dto.correo())){
-            throw new IllegalArgumentException("Ya existe un empleado con este correo.");
+            throw new IllegalArgumentException("El correo ya lo está usando otra persona.");
         }
 
         if (existePersonaTelefono(dto.telefono())){
-            throw new IllegalArgumentException("Ya existe un empleado con este telefono.");
+            throw new IllegalArgumentException("El numero de telefono ya lo está usando otra persona.");
         }
 
         Persona persona =personaMapper.toEntity(dto, tipoDocumento);
@@ -86,7 +86,16 @@ public class IPersonaServicioImpl implements IPersonaServicio {
     @Transactional(readOnly = true)
     @Override
     public boolean existePersonaCorreo(String correo) {
-        return personaRepositorio.existsByCorreo(correo);
+        String valor = normalizarCampoOpcional(correo);
+
+        return valor != null && personaRepositorio.existsByCorreo(valor);
+    }
+    private String normalizarCampoOpcional(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+
+        return valor.trim();
     }
 
     @Transactional(readOnly = true)
