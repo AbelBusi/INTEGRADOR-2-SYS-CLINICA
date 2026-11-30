@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { environment } from '../../../../../../environments/environment';
 import {
   ENTIDAD_ASEGURADORA,
   GENEROS,
@@ -44,7 +43,6 @@ export class CrearPacienteModalComponent implements OnInit {
   generos = GENEROS;
   fechaMaxima = fechaMaximaNacimiento();
   nacionalidades = NACIONALIDADES;
-  simulacionSeguro = !environment.production;
 
   bloqueoNombre = false;
   bloqueoFecha = false;
@@ -117,10 +115,19 @@ export class CrearPacienteModalComponent implements OnInit {
     return tipo?.codigo.toUpperCase() === 'DNI';
   }
 
+  get documentoCompleto(): boolean {
+    const longitud = this.longitudDocumento;
+    return longitud !== null && this.pacienteForm.numeroDocumento.trim().length === longitud;
+  }
+
+  /** El botón de consulta manual solo aparece con documentos distintos de DNI. */
+  get mostrarBotonSeguro(): boolean {
+    return !!this.pacienteForm.idTipoDocumento && !this.esDni;
+  }
+
   get puedeConsultarSeguro(): boolean {
     return (
-      this.esDni &&
-      this.pacienteForm.numeroDocumento.trim().length === 8 &&
+      this.documentoCompleto &&
       !this.consultandoSeguro &&
       !this.consultandoReniec &&
       !this.guardando
@@ -128,6 +135,8 @@ export class CrearPacienteModalComponent implements OnInit {
   }
 
   onTipoDocumentoChange(): void {
+    this.limpiarSeguro();
+
     if (this.datosReniecCargados) {
       this.desbloquearReniec();
     }
@@ -135,6 +144,10 @@ export class CrearPacienteModalComponent implements OnInit {
     if (longitud !== null) {
       this.pacienteForm.numeroDocumento = this.pacienteForm.numeroDocumento.slice(0, longitud);
     }
+  }
+
+  onNumeroDocumentoChange(): void {
+    this.limpiarSeguro();
   }
 
   consultarReniec(): void {
@@ -150,6 +163,13 @@ export class CrearPacienteModalComponent implements OnInit {
     this.reniecService.consultarDni(dni).subscribe({
       next: (datos) => {
         this.consultandoReniec = false;
+
+        // Si cambió el documento o se cerró el modal mientras se consultaba, se descarta
+        if (!this.esDni || this.pacienteForm.numeroDocumento.trim() !== dni) {
+          this.cdr.detectChanges();
+          return;
+        }
+
         if (datos) {
           this.pacienteForm.nombre = datos.nombre;
           this.pacienteForm.apellidos = datos.apellidos;
@@ -169,12 +189,20 @@ export class CrearPacienteModalComponent implements OnInit {
         } else {
           this.toastService.warning('No se encontraron datos para el DNI ingresado.');
         }
+
+        // Con DNI, la entidad y el código se generan automáticamente
+        void this.consultarSeguro();
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.error(err);
         this.consultandoReniec = false;
         this.toastService.error('Ocurrió un error al consultar la RENIEC.');
+
+        // Aunque RENIEC falle, se carga el seguro para poder completar el registro a mano
+        if (this.esDni && this.pacienteForm.numeroDocumento.trim() === dni) {
+          void this.consultarSeguro();
+        }
         this.cdr.detectChanges();
       },
     });
@@ -187,25 +215,46 @@ export class CrearPacienteModalComponent implements OnInit {
     if (this.bloqueoFecha) this.pacienteForm.fechaNacimiento = '' as any;
     if (this.bloqueoDireccion) this.pacienteForm.direccion = '';
     this.bloqueoNombre = this.bloqueoFecha = this.bloqueoDireccion = false;
+    this.limpiarSeguro();
     this.cdr.detectChanges();
   }
+
   async consultarSeguro(): Promise<void> {
     if (!this.puedeConsultarSeguro) {
-      this.toastService.warning('Ingrese primero un DNI válido de 8 dígitos.');
+      this.toastService.warning('Ingrese primero un número de documento válido.');
       return;
     }
+
+    const tipo = this.pacienteForm.idTipoDocumento;
+    const documento = this.pacienteForm.numeroDocumento.trim();
 
     this.consultandoSeguro = true;
     this.cdr.detectChanges();
 
     await esperar(1400);
 
+    this.consultandoSeguro = false;
+
+    // Si cambió el documento o se cerró el modal mientras se esperaba, se descarta
+    if (
+      this.pacienteForm.idTipoDocumento !== tipo ||
+      this.pacienteForm.numeroDocumento.trim() !== documento
+    ) {
+      this.cdr.detectChanges();
+      return;
+    }
+
     this.pacienteForm.entidadAsegurado = ENTIDAD_ASEGURADORA;
     this.pacienteForm.codigoAsegurado = generarCodigoAsegurado();
-    this.consultandoSeguro = false;
 
     this.toastService.success('Datos del seguro cargados.');
     this.cdr.detectChanges();
+  }
+
+  private limpiarSeguro(): void {
+    const vacio = formularioVacio();
+    this.pacienteForm.entidadAsegurado = vacio.entidadAsegurado;
+    this.pacienteForm.codigoAsegurado = vacio.codigoAsegurado;
   }
 
   soloNumeros(event: KeyboardEvent): void {
