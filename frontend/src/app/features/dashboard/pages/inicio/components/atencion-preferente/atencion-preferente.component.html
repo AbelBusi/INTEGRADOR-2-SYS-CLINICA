@@ -1,0 +1,39 @@
+<section class="bg-white border border-neutral-200 border-t-[3px] border-t-[#D9182A] p-4 sm:p-5">
+
+  <div class="pb-3 mb-3 border-b border-neutral-200">
+
+    <h3 class="text-sm font-bold text-neutral-900 uppercase">
+      Atención preferente
+    </h3>
+
+    <p class="text-xs text-neutral-500 mt-1">
+      Ley N° 28683
+    </p>
+
+  </div>
+
+  <ul class="grid grid-cols-2 gap-2">
+
+    @for (grupo of grupos; track grupo.nombre) {
+
+      <li class="flex flex-col items-center gap-2 text-center border border-neutral-200 px-2 py-4">
+
+        <span class="w-11 h-11 bg-[#58595B] text-white flex items-center justify-center">
+          <span class="material-icons">{{ grupo.icon }}</span>
+        </span>
+
+        <span class="text-xs font-bold text-neutral-800">
+          {{ grupo.nombre }}
+        </span>
+
+      </li>
+
+    }
+
+  </ul>
+
+  <p class="text-xs text-neutral-600 bg-neutral-50 border-l-2 border-[#D9182A] px-3 py-2 mt-3">
+    Identifique a estas personas desde su llegada y priorice su atención.
+  </p>
+
+</section>

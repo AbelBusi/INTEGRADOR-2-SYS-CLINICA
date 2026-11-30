@@ -1,0 +1,71 @@
+<section class="bg-white border border-neutral-200 p-4 sm:p-6">
+
+  <div class="pb-3 mb-4 border-b border-neutral-200">
+
+    <h3 class="text-sm font-bold text-neutral-900 uppercase">
+      Ruta de atención
+    </h3>
+
+    <p class="text-xs text-neutral-500 mt-1">
+      Seleccione una etapa para ver lo que incluye
+    </p>
+
+  </div>
+
+  <div class="grid grid-cols-4">
+
+    @for (item of etapas; track item.titulo) {
+
+      <button
+        type="button"
+        class="relative flex flex-col items-center gap-2 pb-3 border-b-[3px] cursor-pointer min-w-0"
+        [class]="activa() === $index ? 'border-[#D9182A]' : 'border-neutral-200'"
+        [attr.aria-pressed]="activa() === $index"
+        (click)="activa.set($index)">
+
+        @if (!$first) {
+          <span class="absolute top-[21px] left-0 right-1/2 mr-6 h-0.5 bg-neutral-300"></span>
+        }
+
+        @if (!$last) {
+          <span class="absolute top-[21px] right-0 left-1/2 ml-6 h-0.5 bg-neutral-300"></span>
+        }
+
+        <span
+          class="w-11 h-11 flex items-center justify-center"
+          [class]="activa() === $index ? 'bg-[#D9182A] text-white' : 'bg-neutral-100 text-[#58595B]'">
+          <span class="material-icons">{{ item.icon }}</span>
+        </span>
+
+        <span class="text-[11px] sm:text-sm font-bold text-neutral-800">
+          {{ item.titulo }}
+        </span>
+
+      </button>
+
+    }
+
+  </div>
+
+  <div class="bg-neutral-50 border-l-2 border-[#D9182A] px-4 py-3 mt-4">
+
+    <p class="text-xs font-bold text-neutral-600 uppercase">
+      Paso {{ activa() + 1 }} de {{ etapas.length }}: {{ etapa().titulo }}
+    </p>
+
+    <ul class="mt-2 space-y-1.5">
+
+      @for (tarea of etapa().tareas; track tarea) {
+
+        <li class="flex items-start gap-2 text-sm text-neutral-800">
+          <span class="material-icons text-[18px] text-[#58595B]">check</span>
+          {{ tarea }}
+        </li>
+
+      }
+
+    </ul>
+
+  </div>
+
+</section>

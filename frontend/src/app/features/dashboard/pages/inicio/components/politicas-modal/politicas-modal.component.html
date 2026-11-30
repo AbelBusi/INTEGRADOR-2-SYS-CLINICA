@@ -1,0 +1,101 @@
+<div
+  class="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-3 sm:p-6"
+  (click)="cerrar.emit()">
+
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-politicas"
+    class="flex flex-col w-full max-w-3xl max-h-full bg-white border-t-2 border-[#D9182A]"
+    (click)="$event.stopPropagation()">
+
+    <div class="flex items-center gap-3 p-4 sm:px-6 border-b-[3px] border-[#D9182A]">
+
+      <div class="w-11 h-11 bg-[#58595B] text-white flex items-center justify-center shrink-0">
+        <span class="material-icons">policy</span>
+      </div>
+
+      <div class="flex-1 min-w-0">
+        <h3 id="titulo-politicas" class="text-base font-bold text-neutral-900">
+          Políticas del establecimiento
+        </h3>
+        <p class="text-sm text-neutral-500">
+          Centro de Salud José Olaya Balandra
+        </p>
+      </div>
+
+      <button
+        #botonCerrar
+        type="button"
+        aria-label="Cerrar"
+        class="w-9 h-9 flex items-center justify-center border border-neutral-300 hover:bg-neutral-100 cursor-pointer shrink-0"
+        (click)="cerrar.emit()">
+        <span class="material-icons">close</span>
+      </button>
+
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 border-b border-neutral-200">
+
+      @for (item of politicas; track item.id) {
+
+        <button
+          type="button"
+          class="px-2 py-3 text-xs font-bold uppercase border-b-[3px] cursor-pointer"
+          [class]="activa() === item.id ? 'border-[#D9182A] text-[#D9182A] bg-neutral-50' : 'border-transparent text-neutral-600 hover:bg-neutral-50'"
+          [attr.aria-pressed]="activa() === item.id"
+          (click)="activa.set(item.id)">
+          {{ item.titulo }}
+        </button>
+
+      }
+
+    </div>
+
+    <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">
+
+      <p class="text-xs text-neutral-500 mb-4">
+        {{ politica().base }}
+      </p>
+
+      <ul class="border border-neutral-200 divide-y divide-neutral-200">
+
+        @for (punto of politica().puntos; track punto.titulo) {
+
+          <li class="flex items-start gap-3 p-3 sm:p-4">
+
+            <span class="w-8 h-8 bg-[#58595B] text-white text-sm font-bold flex items-center justify-center shrink-0">
+              {{ $index + 1 }}
+            </span>
+
+            <div>
+              <p class="text-sm font-bold text-neutral-900">{{ punto.titulo }}</p>
+              <p class="text-sm text-neutral-600 mt-0.5">{{ punto.detalle }}</p>
+            </div>
+
+          </li>
+
+        }
+
+      </ul>
+
+      <p class="text-xs text-neutral-500 bg-neutral-50 border-l-2 border-[#58595B] px-3 py-2 mt-4">
+        Texto referencial, pendiente de validación por la dirección del establecimiento.
+      </p>
+
+    </div>
+
+    <div class="flex justify-end p-4 sm:px-6 bg-neutral-50 border-t border-neutral-200">
+
+      <button
+        type="button"
+        class="px-5 py-2 text-sm font-bold text-neutral-800 bg-white border border-neutral-300 hover:bg-neutral-100 cursor-pointer"
+        (click)="cerrar.emit()">
+        Cerrar
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

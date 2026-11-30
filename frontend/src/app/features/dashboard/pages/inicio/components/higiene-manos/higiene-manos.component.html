@@ -1,0 +1,44 @@
+<section class="bg-white border border-neutral-200 p-4 sm:p-6">
+
+  <div class="pb-3 mb-4 border-b border-neutral-200">
+
+    <h3 class="text-sm font-bold text-neutral-900 uppercase">
+      Los 5 momentos de la higiene de manos
+    </h3>
+
+    <p class="text-xs text-neutral-500 mt-1">
+      Recomendación de la Organización Mundial de la Salud
+    </p>
+
+  </div>
+
+  <div class="grid grid-cols-5 gap-2">
+
+    @for (item of momentos; track item.titulo) {
+
+      <button
+        type="button"
+        class="h-12 text-lg font-bold border cursor-pointer"
+        [class]="activo() === $index ? 'bg-[#58595B] border-[#58595B] text-white' : 'bg-white border-neutral-300 text-neutral-700 hover:bg-neutral-100'"
+        [attr.aria-label]="'Momento ' + ($index + 1) + ': ' + item.titulo"
+        [attr.aria-pressed]="activo() === $index"
+        (click)="activo.set($index)">
+        {{ $index + 1 }}
+      </button>
+
+    }
+
+  </div>
+
+  <div class="flex items-start gap-3 bg-neutral-50 border-l-2 border-[#58595B] px-4 py-3 mt-3 min-h-24">
+
+    <span class="material-icons text-[#58595B]">clean_hands</span>
+
+    <div>
+      <p class="text-sm font-bold text-neutral-900">{{ momento().titulo }}</p>
+      <p class="text-sm text-neutral-600 mt-1">{{ momento().motivo }}</p>
+    </div>
+
+  </div>
+
+</section>
