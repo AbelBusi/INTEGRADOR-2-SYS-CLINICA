@@ -42,6 +42,7 @@ public class SecurityFilterConfig {
         .requestMatchers("/api/v1/publico/**").permitAll()
         .requestMatchers(HttpMethod.GET, "/api/v1/tipo-documentos/**").permitAll()
         .requestMatchers("/uploads/**").permitAll()
+        .requestMatchers("/actuator/prometheus").permitAll()
         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
         .anyRequest().authenticated()
 ).sessionManagement( session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
