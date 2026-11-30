@@ -1,0 +1,22 @@
+<section aria-label="Líneas de emergencia" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+
+  @for (linea of lineas; track linea.numero) {
+
+    <a
+      [href]="'tel:' + linea.numero"
+      class="flex items-center gap-3 p-3 bg-white border border-neutral-200 hover:border-neutral-500 min-w-0 last:col-span-2 sm:last:col-span-1">
+
+      <span class="w-11 h-11 text-white flex items-center justify-center shrink-0" [class]="linea.color">
+        <span class="material-icons">{{ linea.icon }}</span>
+      </span>
+
+      <span class="min-w-0">
+        <span class="block text-2xl font-bold leading-none text-neutral-900">{{ linea.numero }}</span>
+        <span class="block text-[11px] font-semibold uppercase text-neutral-500 mt-1">{{ linea.nombre }}</span>
+      </span>
+
+    </a>
+
+  }
+
+</section>

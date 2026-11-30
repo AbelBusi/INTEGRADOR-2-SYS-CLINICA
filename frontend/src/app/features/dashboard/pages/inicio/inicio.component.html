@@ -1,369 +1,136 @@
-<div class="sass-dashboard-home animate-fade-in flex flex-col gap-6">
+<div class="flex flex-col gap-5">
 
-  <div>
-    <h2 class="text-2xl font-bold text-neutral-900 tracking-tight">
-      Panel de Control
-    </h2>
+  <header class="bg-[#58595B] border-b-4 border-[#D9182A] text-white">
 
-    <p class="text-sm text-neutral-500 mt-1">
-      Resumen general del consultorio médico
-    </p>
-  </div>
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5 p-5 sm:p-7">
 
-  @if (cargando()) {
+      <div class="min-w-0">
 
-    <div class="flex justify-center py-20">
-      <div
-        class="h-10 w-10 rounded-full border-2 border-[#58595B] border-t-transparent animate-spin">
+        <p class="text-xs font-bold uppercase text-neutral-200">
+          {{ saludo() }}
+        </p>
+
+        <h2 class="text-2xl sm:text-3xl font-bold mt-1">
+          Centro de Salud José Olaya Balandra
+        </h2>
+
+        <button
+          type="button"
+          class="inline-flex items-center gap-2 mt-4 px-4 py-2.5 bg-white text-neutral-900 text-sm font-bold hover:bg-neutral-200 cursor-pointer"
+          (click)="politicaAbierta.set(politicas[0].id)">
+          <span class="material-icons text-[20px] text-[#D9182A]">policy</span>
+          Políticas del establecimiento
+        </button>
+
       </div>
-    </div>
 
-  } @else {
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div class="md:text-right border-t md:border-t-0 md:border-l border-white/30 pt-4 md:pt-0 md:pl-7 shrink-0">
 
-      @if (esAdmin) {
+        <p class="text-4xl sm:text-5xl font-bold tabular-nums">
+          {{ hora() }}
+        </p>
 
-        <div
-          class="sass-card sass-summary-card bg-white border border-neutral-200 rounded-xl p-5 flex items-center gap-4">
+        <p class="text-sm text-neutral-200 mt-1 first-letter:uppercase">
+          {{ fecha() }}
+        </p>
 
-          <div
-            class="w-12 h-12 rounded-lg bg-neutral-100 flex items-center justify-center shrink-0">
+        <p class="text-[11px] font-bold uppercase text-neutral-300 mt-1">
+          Hora del Perú
+        </p>
 
-            <span class="material-icons text-[#58595B]">
-              groups
-            </span>
-
-          </div>
-
-          <div>
-            <p class="text-sm font-medium text-neutral-500">
-              Pacientes
-            </p>
-
-            <p class="text-2xl font-bold text-neutral-900 leading-none mt-1">
-              {{ totalPacientes() }}
-            </p>
-          </div>
-
-        </div>
-
-        <div
-          class="sass-card sass-summary-card bg-white border border-neutral-200 rounded-xl p-5 flex items-center gap-4">
-
-          <div
-            class="w-12 h-12 rounded-lg bg-[#D9182A]/10 flex items-center justify-center shrink-0">
-
-            <span class="material-icons text-[#D9182A]">
-              local_hospital
-            </span>
-
-          </div>
-
-          <div>
-            <p class="text-sm font-medium text-neutral-500">
-              Especialidades
-            </p>
-
-            <p class="text-2xl font-bold text-neutral-900 leading-none mt-1">
-              {{ totalEspecialidades() }}
-            </p>
-          </div>
-
-        </div>
-
-      } @else {
-
-        <div
-          class="sass-card sass-summary-card bg-white border border-neutral-200 rounded-xl p-5 flex items-center gap-4">
-
-          <div
-            class="w-12 h-12 rounded-lg bg-neutral-100 flex items-center justify-center shrink-0">
-
-            <span class="material-icons text-[#58595B]">
-              groups
-            </span>
-
-          </div>
-
-          <div>
-            <p class="text-sm font-medium text-neutral-500">
-              Pacientes
-            </p>
-
-            <p class="text-2xl font-bold text-neutral-900 leading-none mt-1">
-              {{ totalPacientes() }}
-            </p>
-          </div>
-
-        </div>
-
-        <div
-          class="sass-card sass-summary-card bg-white border border-neutral-200 rounded-xl p-5 flex items-center gap-4">
-
-          <div
-            class="w-12 h-12 rounded-lg bg-[#D9182A]/10 flex items-center justify-center shrink-0">
-
-            <span class="material-icons text-[#D9182A]">
-              local_hospital
-            </span>
-
-          </div>
-
-          <div>
-            <p class="text-sm font-medium text-neutral-500">
-              Especialidades
-            </p>
-
-            <p class="text-2xl font-bold text-neutral-900 leading-none mt-1">
-              {{ totalEspecialidades() }}
-            </p>
-          </div>
-
-        </div>
-
-      }
+      </div>
 
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="flex items-center gap-3 bg-white text-neutral-800 border-x border-neutral-200 px-5 sm:px-7 py-3">
 
-      <div class="lg:col-span-2 flex flex-col gap-6">
+      <span class="material-icons shrink-0 text-[#D9182A]">event</span>
 
-        <div
-          class="sass-card sass-panel bg-white border border-neutral-200 rounded-xl p-6">
+      <p class="text-sm">
+        <span class="font-bold">
+          @if (proximaFecha.faltan === 0) {
+            Hoy:
+          } @else if (proximaFecha.faltan === 1) {
+            Mañana:
+          } @else {
+            En {{ proximaFecha.faltan }} días:
+          }
+        </span>
+        {{ proximaFecha.nombre }}
+      </p>
 
-          <div class="flex items-center justify-between mb-4">
+    </div>
 
-            <div>
-              <h3 class="text-base font-bold text-neutral-900">
-                Accesos rápidos
-              </h3>
+  </header>
 
-              <p class="text-sm text-neutral-500 mt-0.5">
-                Accede rápidamente a las principales funcionalidades
-              </p>
-            </div>
+  <app-lineas-emergencia />
 
-            <span class="material-icons text-neutral-400">
-              apps
-            </span>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
 
-          </div>
+    <div class="lg:col-span-2 flex flex-col gap-5 min-w-0">
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <app-ruta-atencion class="block" />
 
-            @for (item of accesosVisibles; track item.ruta) {
+      <app-higiene-manos class="block" />
 
-              <a
-                [routerLink]="item.ruta"
-                class="sass-action sass-quick-link flex items-center gap-3 p-3 rounded-lg bg-neutral-50 border border-transparent hover:bg-neutral-100 transition-colors group">
+      <section class="bg-white border border-neutral-200 p-4 sm:p-6">
 
-                <div
-                  class="w-10 h-10 rounded flex items-center justify-center shrink-0 text-white"
-                  [ngClass]="item.color">
+        <div class="pb-3 mb-4 border-b border-neutral-200">
 
-                  <span class="material-icons text-[20px]">
-                    {{ item.icon }}
-                  </span>
-
-                </div>
-
-                <div>
-                  <p
-                    class="text-sm font-bold text-neutral-800 group-hover:text-[#58595B]">
-                    {{ item.titulo }}
-                  </p>
-
-                  <p class="text-xs text-neutral-500">
-                    {{ item.desc }}
-                  </p>
-                </div>
-
-              </a>
-
-            }
-
-          </div>
-
-        </div>
-
-        <div
-          class="sass-card sass-panel bg-white border border-neutral-200 rounded-xl p-6">
-
-          <h3
-            class="text-base font-bold text-neutral-900 mb-4 flex items-center gap-2">
-
-            <span class="material-icons text-[#58595B] text-base">
-              campaign
-            </span>
-
-            Comunicados
-
+          <h3 class="text-sm font-bold text-neutral-900 uppercase">
+            Políticas del establecimiento
           </h3>
 
-          @if (comunicados().length) {
+          <p class="text-xs text-neutral-500 mt-1">
+            Seleccione un tema para revisarlo
+          </p>
 
-            <div class="space-y-3">
+        </div>
 
-              @for (c of comunicados(); track c.id) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
-                <div
-                  class="p-3 rounded-lg bg-neutral-50 border border-neutral-100">
+          @for (politica of politicas; track politica.id) {
 
-                  <div class="flex items-center justify-between gap-4">
+            <button
+              type="button"
+              class="flex items-center gap-3 p-3 text-left border border-neutral-200 hover:border-[#D9182A] hover:bg-neutral-50 cursor-pointer"
+              (click)="politicaAbierta.set(politica.id)">
 
-                    <p class="text-sm font-bold text-neutral-800">
-                      {{ c.titulo }}
-                    </p>
-
-                    <span
-                      class="text-[10px] font-mono text-neutral-400 shrink-0">
-                      {{ c.fecha }}
-                    </span>
-
-                  </div>
-
-                  <p class="text-xs text-neutral-500 mt-1">
-                    {{ c.mensaje }}
-                  </p>
-
-                </div>
-
-              }
-
-            </div>
-
-          } @else {
-
-            <div
-              class="flex flex-col items-center justify-center py-8 text-center">
-
-              <span class="material-icons text-3xl text-neutral-300 mb-2">
-                campaign
+              <span class="w-10 h-10 bg-[#58595B] text-white flex items-center justify-center shrink-0">
+                <span class="material-icons text-[20px]">{{ politica.icon }}</span>
               </span>
 
-              <p class="text-xs text-neutral-400">
-                No hay comunicados por el momento.
-              </p>
+              <span class="flex-1 min-w-0">
+                <span class="block text-sm font-bold text-neutral-800">{{ politica.titulo }}</span>
+                <span class="block text-xs text-neutral-500 mt-0.5">{{ politica.resumen }}</span>
+              </span>
 
-            </div>
+              <span class="material-icons text-neutral-400">chevron_right</span>
+
+            </button>
 
           }
 
         </div>
 
-      </div>
-
-      <div
-        class="sass-system-card relative overflow-hidden bg-[#58595B] rounded-xl p-6 text-white flex flex-col justify-between border border-neutral-700 min-h-[420px]">
-
-        <img
-          src="/inicio/img_1.png"
-          alt=""
-          class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-        />
-
-        <div
-          class="absolute inset-0 bg-[#58595B]/80">
-        </div>
-
-        <div
-          class="absolute inset-0 bg-gradient-to-t from-[#58595B]/95 via-[#58595B]/55 to-[#58595B]/80">
-        </div>
-
-
-        <div class="relative z-10">
-
-          <div class="flex items-center gap-2 mb-6">
-
-            <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
-
-            <span
-              class="text-[10px] font-bold text-neutral-300 uppercase tracking-widest">
-              Sistema Activo
-            </span>
-
-          </div>
-
-
-          <div
-            class="w-12 h-12 rounded bg-[#D9182A] flex items-center justify-center mb-4">
-
-            <span class="material-icons text-white text-2xl">
-              local_hospital
-            </span>
-
-          </div>
-
-
-          <h3 class="text-xl font-bold mb-2">
-            SaludConsultorio
-          </h3>
-
-          <p
-            class="text-sm text-neutral-200/70 leading-relaxed mb-8 max-w-md">
-
-            Plataforma integral para la gestión de pacientes,
-            especialistas y agenda médica de su consultorio.
-
-          </p>
-
-        </div>
-
-
-        <!-- Estadísticas -->
-        <div
-          class="relative z-10 space-y-4 pt-6 border-t border-neutral-400/40">
-
-          <!-- Especialidades -->
-          <div class="flex items-center justify-between">
-
-            <div class="flex items-center gap-2 text-neutral-200">
-
-              <span class="material-icons text-[18px]">
-                category
-              </span>
-
-              <span class="text-sm font-medium">
-                Especialidades
-              </span>
-
-            </div>
-
-            <span class="text-lg font-bold text-white">
-              {{ totalEspecialidades() }}
-            </span>
-
-          </div>
-
-
-          <!-- Pacientes -->
-          <div class="flex items-center justify-between">
-
-            <div class="flex items-center gap-2 text-neutral-200">
-
-              <span class="material-icons text-[18px]">
-                groups
-              </span>
-
-              <span class="text-sm font-medium">
-                Pacientes
-              </span>
-
-            </div>
-
-            <span class="text-lg font-bold text-white">
-              {{ totalPacientes() }}
-            </span>
-
-          </div>
-
-        </div>
-
-      </div>
+      </section>
 
     </div>
 
-  }
+    <div class="flex flex-col gap-5 min-w-0">
+
+      <app-calendario-mensual class="block" />
+
+      <app-atencion-preferente class="block" />
+
+    </div>
+
+  </div>
 
 </div>
+
+@if (politicaAbierta(); as seccion) {
+  <app-politicas-modal
+    [seccionInicial]="seccion"
+    (cerrar)="politicaAbierta.set(null)" />
+}
