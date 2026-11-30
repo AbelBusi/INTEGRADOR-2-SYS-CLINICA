@@ -59,7 +59,7 @@ import { AuthService } from '../../../../auth/services/auth.service';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { PacienteRespuesta } from '../../../pacientes/interface/paciente.interface';
 
-export type EstadoDia = 'pasado' | 'cerrado' | 'completo' | 'disponible';
+export type EstadoDia = 'pasado' | 'cerrado' | 'completo' | 'sin_horas' | 'disponible';
 
 export interface DiaAgenda {
   iso: string;
@@ -212,7 +212,12 @@ export abstract class CitaFormularioBase {
           const minimo = iso === this.hoyISO ? minutosAhora() : 0;
 
           libres = huecosDisponibles(tramos, bloqueados, duracion, minimo).length;
-          estado = libres > 0 ? 'disponible' : 'completo';
+
+          // El día se habilita si queda tiempo para una hora personalizada
+          const hayTiempoLibre = huecosDisponibles(tramos, bloqueados, 1, minimo).length > 0;
+          const horaAgotada = huecosDisponibles(tramos, [], 1, minimo).length === 0;
+
+          estado = hayTiempoLibre ? 'disponible' : horaAgotada ? 'sin_horas' : 'completo';
         }
       }
 
@@ -443,6 +448,7 @@ export abstract class CitaFormularioBase {
       case 'completo':
         return `cursor-not-allowed border-[#D9182A]/30 bg-[#D9182A]/5 text-[#D9182A]${marcaHoy}`;
       case 'cerrado':
+      case 'sin_horas':
         return `cursor-not-allowed border-neutral-200 bg-neutral-50 text-neutral-400${marcaHoy}`;
       default:
         return 'cursor-not-allowed border-transparent bg-transparent text-neutral-300';
@@ -452,9 +458,11 @@ export abstract class CitaFormularioBase {
   textoDia(dia: DiaAgenda): string {
     switch (dia.estado) {
       case 'disponible':
-        return `${dia.libres} libres`;
+        return dia.libres > 0 ? `${dia.libres} libres` : 'Ajustar';
       case 'completo':
         return 'Completo';
+      case 'sin_horas':
+        return 'Sin horas';
       case 'cerrado':
         return 'No atiende';
       default:

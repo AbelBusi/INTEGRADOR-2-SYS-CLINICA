@@ -84,14 +84,23 @@ export function huecosDisponibles(
   minimoInicio: number,
 ): number[] {
   const huecos: number[] = [];
+  // Hoy se empieza desde el siguiente múltiplo de 5 minutos
+  const desde = Math.ceil(minimoInicio / 5) * 5;
 
   for (const tramo of tramos) {
-    for (let inicio = tramo.inicio; inicio + duracion <= tramo.fin; inicio += duracion) {
-      const candidato = { inicio, fin: inicio + duracion };
+    let inicio = Math.max(tramo.inicio, desde);
 
-      if (inicio >= minimoInicio && !ocupados.some((o) => seCruzan(candidato, o))) {
-        huecos.push(inicio);
+    while (inicio + duracion <= tramo.fin) {
+      const candidato = { inicio, fin: inicio + duracion };
+      const cruce = ocupados.find((o) => seCruzan(candidato, o));
+
+      if (cruce) {
+        inicio = cruce.fin; // continúa donde termina la cita ocupada
+        continue;
       }
+
+      huecos.push(inicio);
+      inicio += duracion;
     }
   }
 
