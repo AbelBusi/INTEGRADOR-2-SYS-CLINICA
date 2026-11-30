@@ -3,6 +3,7 @@ package com.salud.consultorio.configuration;
 import com.salud.consultorio.auth.configuration.JwtAuthFilter;
 import com.salud.consultorio.model.entity.Token;
 import com.salud.consultorio.repository.ITokenRepositorio;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -57,7 +58,10 @@ public class SecurityFilterConfig {
                 .addLogoutHandler((request, response, authentication) -> {
                     final var authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
                     logout(authHeader);
-                }));
+                })
+                                .logoutSuccessHandler(((request, response, authentication) -> {
+                                    response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                                })));
 
         return http.build();
 
