@@ -24,8 +24,14 @@ export class HcAntecedentePersonalFormModalComponent implements OnInit {
   @Input() registro: AntecedentePersonal | null = null;
   @Output() cerrar = new EventEmitter<void>();
   @Output() guardado = new EventEmitter<void>();
+  readonly anioMinimo = 1900;
 
   readonly tipos = OPCIONES_TIPO_ANTECEDENTE_PERSONAL;
+  readonly anioActual = Number(
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/Lima', year: 'numeric' }).format(
+      new Date(),
+    ),
+  );
   guardando = false;
 
   form: {
@@ -44,6 +50,11 @@ export class HcAntecedentePersonalFormModalComponent implements OnInit {
     return this.registro !== null;
   }
 
+  get anioInvalido(): boolean {
+    const anio = this.form.anio;
+    return anio !== null && (anio < this.anioMinimo || anio > this.anioActual);
+  }
+
   ngOnInit(): void {
     if (this.registro) {
       this.form = {
@@ -58,7 +69,7 @@ export class HcAntecedentePersonalFormModalComponent implements OnInit {
   async onSubmit(): Promise<void> {
     const descripcion = this.form.descripcion.trim();
 
-    if (!this.form.tipo || !descripcion || this.guardando) {
+    if (!this.form.tipo || !descripcion || this.anioInvalido || this.guardando) {
       return;
     }
 
